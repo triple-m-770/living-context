@@ -15,12 +15,15 @@ Open a terminal **in the project folder**. With [Node.js](https://nodejs.org/)
 18 or newer and npm installed, run this once:
 
 ```sh
-npm exec --yes --package=https://github.com/triple-m-770/living-context/releases/download/v1.0.0/living-context-1.0.0.tgz -- living-context
+npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.0.0/living-context-1.0.0.tgz -- living-context
 ```
 
 Append ` --dry-run` to preview the target and planned changes. To target another
 folder, append its quoted path. Use an existing folder, even an empty one.
 No Git repository, API key or global package installation required.
+The root-only flag lets npm 12 fetch this GitHub archive for this command.
+If an older npm warns about the flag, omit `--allow-remote=root`. If your
+organization restricts remote packages, follow its policy.
 
 **Prefer to ask Codex?** Open the project and paste this:
 
