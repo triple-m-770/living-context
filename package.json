@@ -1,7 +1,7 @@
 {
   "name": "living-context",
-  "version": "1.0.0",
-  "description": "Small, project-local Markdown memory for Codex",
+  "version": "1.0.1",
+  "description": "Project memory in plain Markdown for AI agents that share a working folder",
   "license": "MIT",
   "repository": "github:triple-m-770/living-context",
   "bin": { "living-context": "install.cjs" },

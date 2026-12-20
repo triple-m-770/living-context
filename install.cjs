@@ -110,7 +110,7 @@ function install() {
     }
   }
   fs.writeFileSync(agents, block, { flag: info ? 'a' : 'wx' });
-  console.log('Ready. Open this folder in Codex and start a fresh chat.');
+  console.log('Ready. Open this folder in your AI agent and start a fresh chat. Check that it reads AGENTS.md.');
 }
 
 try { install(); } catch (error) {
