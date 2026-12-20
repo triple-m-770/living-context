@@ -1,0 +1,11 @@
+{
+  "name": "living-context",
+  "version": "1.0.0",
+  "description": "Small, project-local Markdown memory for Codex",
+  "license": "MIT",
+  "repository": "github:triple-m-770/living-context",
+  "bin": { "living-context": "install.cjs" },
+  "files": ["install.cjs"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test.cjs" }
+}
