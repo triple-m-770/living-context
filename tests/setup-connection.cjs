@@ -1,0 +1,23 @@
+// Child process fixture. Both the interface and its installer run against fake-gh.
+const {session}=require('../setup/server.cjs');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const home=process.cwd();
+const wizard=session({home});
+const options={apps:['codex','claude'],mode:'create',repo:'workshop',fresh:'Workshop',topics:['Orders','Clients']};
+assert.equal(wizard('github').name,'demo');
+const plan=wizard('preview',options);
+assert.equal(plan.repo,'demo/workshop');
+assert.deepEqual(JSON.parse(fs.readFileSync(process.env.FAKE_REMOTE)),{});
+const state=wizard('apply',plan);
+assert.equal(state.verified,true);
+assert.deepEqual(state.names,['STATE.md','ORDERS.md','CLIENTS.md']);
+assert.equal(wizard('folder',{path:state.root}).kind,'connected');
+const reopened=wizard('preview',{apps:['gemini'],mode:'existing'});
+assert.equal(wizard('apply',reopened).verified,true);
+assert.ok(fs.existsSync(path.join(state.root,'GEMINI.md')));
+const next=session({home});
+const join=next('preview',{...options,mode:'join',fresh:'Office',repo:'https://github.com/demo/workshop',topics:null});
+assert.deepEqual(next('apply',join).topics,options.topics);
+assert.equal(JSON.parse(fs.readFileSync(process.env.FAKE_REMOTE)).count,1);

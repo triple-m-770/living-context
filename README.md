@@ -21,7 +21,7 @@ The new chat can catch the old date **before it ends up in a client email**.
   <a href="#questions">FAQ</a>
 </p>
 
-**New in v1.3** · [Choose what your AI remembers](#get-started) in your own words. [Connect another device](#second-device) and the same topics come with you.
+**[Download Living Context Setup ↓](https://github.com/triple-m-770/living-context/releases/download/v1.4.0/Living-Context-Setup.zip)** &nbsp; · &nbsp; Windows, Mac & Linux &nbsp; · &nbsp; [See the steps](#get-started)
 
 ## See what carries over
 
@@ -89,7 +89,40 @@ Each assistant needs the project instructions and permission to run the helper f
 | Construction | “Can we close that wall yet?” | Site log · Inspections · Change orders |
 | Research | “Why did we rule out that approach?” | Questions · Experiments · Findings |
 
-**What you need** — A project folder, a file-editing AI assistant and [Node.js](https://nodejs.org/) 18 or newer. For private sync, install [GitHub CLI](https://cli.github.com/) on each computer, reopen the terminal, and sign in to the same personal account. Your assistant can walk you through this.
+### First device
+
+1. **[Download the setup ZIP](https://github.com/triple-m-770/living-context/releases/download/v1.4.0/Living-Context-Setup.zip)** on a computer and extract the whole folder. Open **Start Windows**, **Start Mac** or **Start Linux**. Keep the launcher window open while you finish in your browser.
+2. **Choose a project and your assistants.** Start fresh or pick an existing folder. Pick the example closest to your work and edit the topics in your own words.
+3. **Choose where to keep the notes.** Select **On this computer** for local use. For a private copy you can reach elsewhere, choose **Across devices** and follow the GitHub sign-in prompts.
+4. **Review and finish.** Check the folder and the files before you confirm. Open your assistant’s section on the Connections screen and try the test question. Keep the private device guide for your next computer or phone.
+
+<img src="assets/setup.png" width="100%" alt="Living Context setup for an artist choosing Commissions, Paper and Ink, and Exhibitions and selecting their AI assistants." />
+
+**What happens on your computer?** Setup opens a temporary page on this computer. Close it with **Done**. The notes keep working without setup running. Reopen the launcher and choose the existing folder to check sync or add another assistant.
+
+The wizard prepares project instructions for Codex. Selecting Claude Code or Gemini CLI also adds an import to the corresponding project file after review. Regular chats have their own permissions. The wizard gives you a project rule to copy, plus steps to connect a supported app or attach a snapshot. A file-editing assistant is needed for automatic updates.
+
+### Second device
+
+**Another computer** · Download the [same setup ZIP](https://github.com/triple-m-770/living-context/releases/download/v1.4.0/Living-Context-Setup.zip). Choose **Bring my notes to this computer**, paste the private GitHub link from your guide and sign in with the same personal account. Your topics come with you. Use a fresh folder or a matching project folder.
+
+**Phone** · Send the device guide to yourself privately. Use the project rule in a connected chat for questions or open a remote session on a connected computer for edits. A chat app may need you to give it access to the private source and pick the project. Never share your sign-in code.
+
+<details>
+<summary><b>Installation help and permissions</b></summary>
+
+This is an unsigned open-source download. Get it from this repository and keep your normal security settings. If your computer blocks a launcher, use the assistant instructions below. On Linux, choose to run the script in a terminal if your file manager asks.
+
+Setup checks for [Node.js](https://nodejs.org/) 18+ and, for online use, [GitHub CLI](https://cli.github.com/). On supported systems it offers to install missing tools with permission. Otherwise use the official downloads and reopen setup. You can use a free personal GitHub account. Review the permissions requested by GitHub CLI and use a trusted device. [GitHub CLI sign-in](https://cli.github.com/manual/gh_auth_login) can fall back to a local credentials file when a secure store is unavailable.
+
+Setup uses a temporary address on your own computer. Keep the address private. If you close or reload the page, relaunch setup. An inactive session expires after 30 minutes.
+
+</details>
+
+<details>
+<summary><b>Prefer to have your AI assistant set up the folder? Copy these prompts</b></summary>
+
+A project folder, a file-editing AI assistant and [Node.js](https://nodejs.org/) 18 or newer. For private sync, install [GitHub CLI](https://cli.github.com/) on each computer, reopen the terminal, and sign in to the same personal account. Your assistant can walk you through this.
 
 ```sh
 gh auth login --hostname github.com
@@ -98,12 +131,10 @@ gh auth status
 
 Complete sign-in yourself in the browser. Never paste passwords or tokens into chat. Local use needs no GitHub account.
 
-### First device
-
-**Paste this into your assistant** in an empty practice folder or the project you want to use.
+**First computer** · Paste this into your assistant in an empty practice folder or the project you want to use.
 
 ```text
-Help me set up Living Context v1.3.0 in this folder.
+Help me set up Living Context v1.4.0 in this folder.
 Ask what I work on, one thing a new chat should remember, and whether
 I want local notes or private sync. Suggest 2–4 short topics in my words.
 Show an example of where a decision and a tentative idea would go.
@@ -113,7 +144,7 @@ Keep existing notes and instructions. Never change a project's topics in place.
 Check Node 18+. For sync, check GitHub CLI and gh auth status.
 Help me install anything missing with my permission, then wait for me
 to sign in through gh auth login --hostname github.com if needed.
-Get https://github.com/triple-m-770/living-context/archive/refs/tags/v1.3.0.zip
+Get https://github.com/triple-m-770/living-context/archive/refs/tags/v1.4.0.zip
 Extract outside my project. Inspect install.cjs and sync.cjs.
 From my folder, run the installer with Node and --dry-run first.
 Use --topics "First topic,Second topic" with my actual choices on a new
@@ -129,12 +160,12 @@ from this README with the correct OWNER/REPO already filled in.
 Prefer a guided terminal? Run the command below from your project. Type your own topics or press Enter to keep the original files. The wizard shows the folder and files before you confirm.
 
 ```sh
-npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-1.3.0.tgz -- living-context --setup
+npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.4.0/living-context-1.4.0.tgz -- living-context --setup
 ```
 
 **Already using Living Context?** Existing notes keep their names and history. To try different topics, start in a new folder. With sync, use a new private notes repo for that folder. Review and transfer the records you want to keep.
 
-### Second device
+**On a second computer**
 
 Open the matching project or an empty folder on another computer. Replace `OWNER/REPO` with the name from setup. **Your topics come with the notes.**
 
@@ -142,7 +173,7 @@ Open the matching project or an empty folder on another computer. Replace `OWNER
 Connect this folder to my existing Living Context notes in OWNER/REPO.
 Check Node 18+, GitHub CLI and gh auth status. Help me sign into the
 same personal account if needed. Never ask me for a token.
-Get https://github.com/triple-m-770/living-context/archive/refs/tags/v1.3.0.zip
+Get https://github.com/triple-m-770/living-context/archive/refs/tags/v1.4.0.zip
 Extract outside my project and inspect install.cjs and sync.cjs.
 From my project folder run the installer with --join OWNER/REPO --dry-run,
 then --join OWNER/REPO if safe. Stop if local notes differ. Keep both copies.
@@ -152,8 +183,12 @@ and tell me the current decision and why it changed, citing the notes.
 
 For a **cloud workspace**, use the same steps in a persistent private folder with Node.js, GitHub CLI and access to the GitHub API. Sign in through a trusted credential flow. Keep tokens out of prompts and project files. A cloud task that resets its files or blocks the API needs a fresh connection or read-only access.
 
+</details>
+
 <details>
 <summary><b>On your phone · Ask questions or record a decision</b></summary>
+
+For [ChatGPT](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) or [Claude](https://support.claude.com/en/articles/10167454-use-the-github-integration), check the GitHub options in your account. Permissions and availability vary. Grant access only to the private notes you want to share.
 
 To make changes, open a remote session on an online connected computer or cloud workspace. Use that project as usual.
 
@@ -182,31 +217,31 @@ Use Node.js 18+ and npm from the project folder. For sync, install [GitHub CLI](
 **First device** · Replace `my-project-notes` with a new name. This creates a private repository and uploads the full contents of your selected notes, including existing records. Review them first. On a new project, append ` --topics "Clients,Materials,Shows"` to choose your files.
 
 ```sh
-npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-1.3.0.tgz -- living-context --create-private my-project-notes
+npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.4.0/living-context-1.4.0.tgz -- living-context --create-private my-project-notes
 ```
 
 **Second device** · Use the exact `OWNER/REPO` from the first command.
 
 ```sh
-npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-1.3.0.tgz -- living-context --join OWNER/REPO
+npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.4.0/living-context-1.4.0.tgz -- living-context --join OWNER/REPO
 ```
 
 **Local only** · Skip GitHub sign-in and use the same installer without a sync option.
 
 ```sh
-npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-1.3.0.tgz -- living-context
+npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.4.0/living-context-1.4.0.tgz -- living-context
 ```
 
 Append ` --dry-run` to preview the local changes and destination. The preview skips GitHub, so it cannot check permissions or compare remote notes. npm downloads the installer. The remote flag permits that package on npm 12. If older npm warns about it, omit that flag.
 
-For a direct download, extract the [source archive](https://github.com/triple-m-770/living-context/archive/refs/tags/v1.3.0.zip) outside the project. Run `node "/path/to/install.cjs"` from the project folder with the same flags. Keep `sync.cjs` beside the installer. Local mode works offline.
+For a direct download, extract the [source archive](https://github.com/triple-m-770/living-context/archive/refs/tags/v1.4.0.zip) outside the project. Run `node "/path/to/install.cjs"` from the project folder with the same flags. Keep `sync.cjs` beside the installer. Local mode works offline.
 
 </details>
 
 <details>
-<summary><b>Prefer a download? Start locally without a terminal</b></summary>
+<summary><b>Just want blank notes? Download the original starter without installing tools</b></summary>
 
-1. [Download the starter folder](https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-starter.zip). Extract it and open the **Living Context** folder inside.
+1. [Download the starter folder](https://github.com/triple-m-770/living-context/releases/download/v1.4.0/living-context-starter.zip). Extract it and open the **Living Context** folder inside.
 2. Check for `AGENTS.md` and `.living-context`. Your file manager may hide folders starting with a dot.
 3. Open a fresh chat in the folder. To add private sync later, use the first-device prompt. **Never drag the starter over existing files.**
 
@@ -302,7 +337,7 @@ Run these from the project folder, or ask your assistant to do it.
 <details>
 <summary><b>Already using v1.0.0 or v1.0.1?</b></summary>
 
-Back up your project. Ask your assistant to preview the v1.3.0 installer with `--upgrade --dry-run` and check the path. Then run it with `--upgrade`. You can also append those flags to the terminal command above.
+Back up your project. Ask your assistant to preview the v1.4.0 installer with `--upgrade --dry-run` and check the path. Then run it with `--upgrade`. You can also append those flags to the terminal command above.
 
 Only an untouched Living Context instruction block from v1.0.x can be upgraded automatically. The installer keeps all notes and surrounding instructions. It stops on customized rules. A normal reinstall leaves a complete setup alone.
 
@@ -368,10 +403,10 @@ Check that the chat opened the correct folder, loaded `AGENTS.md` and can read h
 <details>
 <summary><b>How do I remove it?</b></summary>
 
-Pause sync on connected devices. Archive `.living-context/` if you want the notes. Remove only the block from `<!-- living-context:start -->` through `<!-- living-context:end -->` in `AGENTS.md`. Remove any imports or chat rules you added for this project. Keep unrelated instructions. Start a fresh chat. Removing local files leaves separately shared copies in place.
+Pause sync on connected devices. Archive `.living-context/` if you want the notes. Remove only the block from `<!-- living-context:start -->` through `<!-- living-context:end -->` in `AGENTS.md`. Remove any imports or chat rules you added for this project. Keep unrelated instructions. Delete the downloaded setup folder if you no longer need it. Node.js and GitHub CLI are shared tools and stay installed. Start a fresh chat. Removing local files leaves separately shared copies in place.
 
 </details>
 
 ---
 
-<p align="center"><b>Living Context · v1.3.0</b> &nbsp; · &nbsp; <a href="LICENSE">MIT license</a> &nbsp; · &nbsp; <a href="#get-started">Back to setup ↑</a></p>
+<p align="center"><b>Living Context · v1.4.0</b> &nbsp; · &nbsp; <a href="LICENSE">MIT license</a> &nbsp; · &nbsp; <a href="#get-started">Back to setup ↑</a></p>

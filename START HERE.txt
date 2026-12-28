@@ -1,0 +1,19 @@
+LIVING CONTEXT
+
+1. Extract this whole ZIP. Leave its files together.
+2. Open Start Windows, Start Mac or Start Linux. In the source archive they live in setup.
+3. Follow the questions in your browser. You can keep everything local.
+4. For another computer or phone, choose Across devices and save the private guide.
+
+Only open a download you trust from github.com/triple-m-770/living-context.
+This is an unsigned open-source download. Keep your normal security settings.
+If a launcher is blocked or you use a cloud workspace, the README has a copy-and-paste setup prompt for your AI assistant.
+https://github.com/triple-m-770/living-context#get-started
+
+The browser connects to a temporary setup process on your computer.
+Keep the launcher window open until you choose Done. Reopen it anytime
+to check a project. No always-on service is installed.
+
+If you already have Node.js 18 or newer, you can also run
+node app/setup/server.cjs
+from the extracted setup download, or node setup/server.cjs from source.

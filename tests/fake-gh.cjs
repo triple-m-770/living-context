@@ -2,9 +2,12 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const routeFile = process.env.FAKE_REMOTE;
+const nativeSpawn = require('node:child_process').spawnSync;
 
 require('node:child_process').spawnSync = (bin,args,options) => {
+  if (bin === process.execPath) return nativeSpawn(bin,args,options);
   assert.equal(bin,'gh');
+  if(args[0] === '--version') return {status:0,stdout:'gh version test'};
   assert.deepEqual(args.slice(0,3),['api','--hostname','github.com']);
   const route = args[3];
   const body = options.input && JSON.parse(options.input);
@@ -14,7 +17,7 @@ require('node:child_process').spawnSync = (bin,args,options) => {
   const ok = data => ({status:0,stdout:JSON.stringify(data)});
   const fail = {status:1,stderr:'DO NOT LOG AUTH DATA '+(r.hint || '')};
   if (r.offline) return fail;
-  if (route === 'user') return ok({login:'demo'});
+  if (route === 'user') return args.includes('--jq')?{status:0,stdout:'demo'}:ok({login:'demo'});
   if (route === 'user/repos') {
     assert.deepEqual(body,{name:'workshop',private:true,auto_init:true});
     if (r.id) return fail;
