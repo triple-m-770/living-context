@@ -3,15 +3,18 @@
 </p>
 
 <p align="center">
-  <b><a href="#get-started">Get started</a></b> &nbsp; · &nbsp;
-  <a href="#try-it">Try the demo</a> &nbsp; · &nbsp;
-  <a href="#choose-your-setup">Choose your setup</a> &nbsp; · &nbsp;
+  <b><a href="#get-started">Start</a></b> &nbsp; · &nbsp;
+  <a href="#try-it">Demo</a> &nbsp; · &nbsp;
+  <a href="#choose-your-setup">Setup options</a> &nbsp; · &nbsp;
   <a href="#questions">Questions</a>
 </p>
 
 **Living Context** helps your AI pick up where you left off. As you work, your AI keeps the important decisions, open questions and reasons in a few small files inside your project. Open the same folder in a fresh chat and your next assistant can continue.
 
-<img src="assets/handoff.svg" width="100%" alt="You ask for 40 printed guides and suggest tablets for later. The next chat knows to bring printed guides and treats tablets as an idea." />
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/handoff-small.svg">
+  <img src="assets/handoff.svg" width="100%" alt="You ask for 40 printed guides and suggest tablets for later. The next chat knows to bring printed guides and treats tablets as an idea." />
+</picture>
 
 Use it for a client project, a course, a book or a codebase. You need an AI assistant that can read and edit files in the project folder. **Free and open source. No server to set up.**
 
@@ -71,7 +74,10 @@ For offline use, download the [source archive](https://github.com/triple-m-770/l
 <details open>
 <summary><b>What should I bring?</b> &nbsp; · &nbsp; Quick answer</summary>
 
-<img src="assets/status.svg" width="100%" alt="1 of 8 sample notes. The current summary has the answer." />
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/status-small.svg">
+  <img src="assets/status.svg" width="100%" alt="1 of 8 sample notes. The current summary has the answer." />
+</picture>
 
 > Bring **40 printed guides**. Tablets are still an idea for a future session.
 
@@ -82,7 +88,10 @@ The short summary already has the answer. There’s no reason to open the venue 
 <details>
 <summary><b>Could we move the workshop to Friday morning?</b> &nbsp; · &nbsp; Check dependencies</summary>
 
-<img src="assets/decision.svg" width="100%" alt="4 of 8 sample notes. Check the summary, venue booking, delivery timing and change deadline." />
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/decision-small.svg">
+  <img src="assets/decision.svg" width="100%" alt="4 of 8 sample notes. Check the summary, venue booking, delivery timing and change deadline." />
+</picture>
 
 > The room is available Friday morning, but the guides arrive Friday afternoon. **Keep Saturday** unless the printer confirms an earlier delivery before Wednesday’s booking deadline.
 
@@ -93,7 +102,10 @@ Here the assistant needs the booking, print schedule and deadline. Knowing the o
 <details>
 <summary><b>Let’s switch to tablets instead.</b> &nbsp; · &nbsp; Change a decision</summary>
 
-<img src="assets/conflict.svg" width="100%" alt="2 of 8 sample notes. Compare the current summary with the original print decision." />
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/conflict-small.svg">
+  <img src="assets/conflict.svg" width="100%" alt="2 of 8 sample notes. Compare the current summary with the original print decision." />
+</picture>
 
 > We chose 40 printed guides because the room has unreliable Wi-Fi. Should we replace that plan with tablets that work offline?
 
