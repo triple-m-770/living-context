@@ -65,7 +65,7 @@ changes or errors, preserve both copies and report pending or stale notes.
 Never claim a local save has synced without verification.
 ${end}`);
 
-const files = {
+const standardFiles = {
   '.gitignore': '*\n',
   'STATE.md': `# Current project state
 
@@ -134,11 +134,58 @@ function replaceInstructions(agents, info, old, next) {
   console.log('Updated. Open a fresh chat and check the existing project notes.');
 }
 
-function install() {
-  const args = process.argv.slice(2);
+function topicFiles(layout) {
+  const {topics,names} = layout;
+  const notes = {'.gitignore':'*\n','topics.json':JSON.stringify(topics,null,2)+'\n'};
+  const guide = topics.map((topic,index) => {
+    const id = 'T'+(index+1)+'-001';
+    notes[names[index+1]] = '# '+topic+'\n\nUse '+id+' onward. Keep dated decisions and reasons separate from ideas. Link any replacements.\n';
+    return '- ['+topic+']('+names[index+1]+') — start at '+id;
+  });
+  notes['STATE.md'] = '# Current project state\n\n## Now\n\nSummarize the latest commitments, next step and open questions here after the first conversation.\n\n## Record guide\n\n'+
+    guide.join('\n')+'\n\nKeep short pointers to the relevant record IDs. Check the latest dated correction before advising.\n';
+  return notes;
+}
+
+async function guidedSetup() {
+  const rl = require('node:readline').createInterface({input:process.stdin,output:process.stdout,crlfDelay:Infinity});
+  const lines = rl[Symbol.asyncIterator]();
+  async function ask(question) {
+    process.stdout.write(question+' ');
+    const answer = await lines.next();
+    if (answer.done) throw Error('Setup cancelled. Run --setup in a terminal or use --help for flags.');
+    return answer.value.trim();
+  }
+  try {
+    const mode = (await ask('Where should the notes live? [1] Here only  [2] New private GitHub repo  [3] Join an existing one  (1)')) || '1';
+    if (!['1','2','3'].includes(mode)) throw Error('Choose 1, 2 or 3.');
+    const args = [];
+    if (mode !== '3' && !fs.existsSync('.living-context')) {
+      console.log('What should the next chat remember? Pick up to eight topics. Examples:');
+      console.log('  Artist      Commissions, Materials, Shows');
+      console.log('  Architect   Client brief, Drawings, Approvals');
+      console.log('  Builder     Work orders, Suppliers, Inspections');
+      const labels = await ask('Your topics, separated by commas (Enter for the original project files):');
+      if (labels) args.push('--topics',labels);
+    }
+    if (mode === '2') args.push('--create-private',await ask('New private repository name:'));
+    if (mode === '3') args.push('--join',await ask('Existing private notes repository (OWNER/REPO):'));
+    const preview = mode !== '1' ? require('./sync.cjs').prepare(args.at(-2),args.at(-1)) : null;
+    install([...args,'--dry-run'],preview);
+    if (mode === '2') console.log('This uploads the full contents of the listed notes. Review them and the account before continuing.');
+    if ((await ask('Proceed in this folder? Type yes to continue:')).toLowerCase() !== 'yes') {
+      console.log('Cancelled. No changes made.');
+      return;
+    }
+    install(args,preview);
+  } finally { rl.close(); }
+}
+
+function install(args,preview) {
+  args = [...args];
   if (args.includes('--help')) {
-    console.log('Usage: living-context [--dry-run] [--upgrade | --create-private NAME | --join OWNER/REPO] [project-directory]');
-    console.log('Local by default. --create-private uploads all five notes to a new private GitHub repo. --join receives notes.');
+    console.log('Usage: living-context [--setup] [--dry-run] [--topics "Commissions,Materials,Shows"] [--upgrade | --create-private NAME | --join OWNER/REPO] [project-directory]');
+    console.log('Run --setup alone for guided setup. Local by default. --create-private uploads approved notes to a new private GitHub repo. --join receives notes and topics.');
     return;
   }
   const dry = args.includes('--dry-run');
@@ -147,8 +194,11 @@ function install() {
   if (modes.length > 1 || (modes.length && upgrade)) throw Error('Choose one mode. See --help.');
   const mode = modes[0];
   const target = mode && args.splice(args.indexOf(mode),2)[1];
-  if (mode && !fs.existsSync(path.join(__dirname,'sync.cjs'))) throw Error('Use the full release with sync.cjs beside install.cjs.');
-  const helper = mode && require('./sync.cjs');
+  const index = args.indexOf('--topics');
+  const labels = index < 0 ? null : args.splice(index,2)[1];
+  if (index >= 0 && (!labels || mode === '--join' || upgrade)) throw Error('Use --topics "First topic,Second topic" on a new project. --join discovers topics automatically.');
+  if ((mode || labels) && !fs.existsSync(path.join(__dirname,'sync.cjs'))) throw Error('Use the full release with sync.cjs beside install.cjs.');
+  const helper = (mode || labels) && require('./sync.cjs');
   if (mode) helper.validateTarget(mode,target);
   const instructions = mode ? connectedRules : localRules;
   const paths = args.filter(arg => arg !== '--dry-run' && arg !== '--upgrade');
@@ -164,13 +214,29 @@ function install() {
   const text = old.toString('utf8');
   if (text.includes('\0') || !Buffer.from(text).equals(old)) throw Error('AGENTS.md must be UTF-8.');
   const existing = inspect(dir);
-  const connect = () => mode && helper.connect(dir,mode,target,files,dry);
+  const hasLayout = existing?.isDirectory() && inspect(path.join(dir,'topics.json'));
+  const lib = helper || (hasLayout && require('./sync.cjs'));
+  const priorTopics = hasLayout ? lib.localTopics(dir) : null;
+  const requested = labels ? lib.layout(labels.split(',').map(s=>s.trim())).topics : priorTopics;
+  if (existing && JSON.stringify(requested) !== JSON.stringify(priorTopics)) {
+    throw Error('Existing topics are preserved. Use a new folder for a different set of notes.');
+  }
+  const prepared = preview || (mode && !dry && lib.prepare(mode,target));
+  const joining = mode === '--join';
+  const topics = joining && prepared ? prepared.state.topics : requested;
+  if (existing && JSON.stringify(topics) !== JSON.stringify(priorTopics)) {
+    throw Error('Different topic lists. Keep your existing notes and join in an empty folder.');
+  }
+  const files = topics ? topicFiles(lib.layout(topics)) : standardFiles;
+  if (joining && !prepared && !existing) console.log('The real join will check GitHub and discover the project topics before writing.');
+  else console.log('Project notes: '+Object.keys(files).filter(name=>name.endsWith('.md')).join(', '));
+  const connect = () => mode && lib.connect(dir,mode,target,files,dry,topics,prepared);
   const clone = mode === '--join' && !existing && text.split(begin).length === 2 &&
     text.split(end).length === 2 && [localRules,connectedRules].some(block => text.replaceAll('\r\n','\n').includes(block));
   if (clone) {
     console.log('Restore ignored notes alongside existing Living Context instructions.');
     const apply = updateBlock(agents,info,old,text,dry,instructions);
-    if (!dry) createNotes(dir);
+    if (!dry) createNotes(dir,files);
     connect();
     return apply?.();
   }
@@ -194,7 +260,7 @@ function install() {
   if (old.length + Buffer.byteLength(block) > 32768) throw Error('AGENTS.md would exceed 32 KiB. Review instruction length before installing.');
   console.log(root + '\n' + (info ? 'Append to' : 'Create') + ' AGENTS.md and create .living-context/ with local notes.');
   if (dry) return connect();
-  createNotes(dir);
+  createNotes(dir,files);
   if (info) {
     const current = inspect(agents);
     if (current?.ino !== info.ino || current.nlink !== 1 || !fs.readFileSync(agents).equals(old)) {
@@ -206,14 +272,19 @@ function install() {
   console.log('Ready. Open this folder in your AI agent and start a fresh chat. Check that it reads AGENTS.md.');
 }
 
-function createNotes(dir) {
+function createNotes(dir,files) {
   fs.mkdirSync(dir,{mode:0o700});
   for (const [name, body] of Object.entries(files)) {
     fs.writeFileSync(path.join(dir, name), body, { flag: 'wx',mode:0o600 });
   }
 }
 
-try { install(); } catch (error) {
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === '--setup') return guidedSetup();
+  install(args);
+}
+main().catch(error => {
   console.error(error.message);
   process.exitCode = 1;
-}
+});

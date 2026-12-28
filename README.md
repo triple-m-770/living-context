@@ -21,7 +21,7 @@ The new chat can catch the old date **before it ends up in a client email**.
   <a href="#questions">FAQ</a>
 </p>
 
-**New in v1.2** · [Set up private sync](#first-device) on your first computer, then [connect another device](#second-device). Local use is still the default.
+**New in v1.3** · [Choose what your AI remembers](#get-started) in your own words. [Connect another device](#second-device) and the same topics come with you.
 
 ## See what carries over
 
@@ -68,7 +68,7 @@ An assistant with write access saves the decision and updates the summary. Once 
 
 ## Connect your tools
 
-**One folder is enough on one computer.** Point both assistants at it. If you switch computers, the installer can also create a private GitHub repository just for the five project notes.
+**One folder is enough on one computer.** Point both assistants at it. If you switch computers, the installer can also create a private GitHub repository just for the summary and the topics you choose.
 
 | Where you work | How the decision gets there |
 | --- | --- |
@@ -80,39 +80,69 @@ Each assistant needs the project instructions and permission to run the helper f
 
 ## Get started
 
-Open your project folder in an assistant that can edit files and run commands. **Copy one prompt** into that assistant. Try a practice folder first if you’d like to see what gets shared.
+**Start with a question you’d love your next chat to answer.** Living Context keeps one short summary and a few notebooks for the parts of your work that change. Choose your own topics or keep the original project files.
+
+| Your work | What a new chat should know | Example notebooks |
+| --- | --- | --- |
+| Print studio | “Is foil approved, or did we just discuss it?” | Commissions · Paper and ink · Exhibitions |
+| Architecture | “Which floor plan did the client sign off on?” | Client brief · Drawings · Approvals |
+| Construction | “Can we close that wall yet?” | Site log · Inspections · Change orders |
+| Research | “Why did we rule out that approach?” | Questions · Experiments · Findings |
+
+**What you need** — A project folder, a file-editing AI assistant and [Node.js](https://nodejs.org/) 18 or newer. For private sync, install [GitHub CLI](https://cli.github.com/) on each computer, reopen the terminal, and sign in to the same personal account. Your assistant can walk you through this.
+
+```sh
+gh auth login --hostname github.com
+gh auth status
+```
+
+Complete sign-in yourself in the browser. Never paste passwords or tokens into chat. Local use needs no GitHub account.
 
 ### First device
 
-```text
-Set up Living Context v1.2.0 in this folder. Ask whether I want
-local notes only or automatic sync through my own private GitHub repo.
-Get the release from
-https://github.com/triple-m-770/living-context/archive/refs/tags/v1.2.0.zip
-Extract it outside my project and inspect install.cjs and sync.cjs.
-Run the installer with Node from my project folder. Preview with
---dry-run first. Preserve my files and stop on conflicts.
+**Paste this into your assistant** in an empty practice folder or the project you want to use.
 
-For local only, use no other flags. For sync, check GitHub CLI sign-in,
-show me the account and suggest a new private repo name for this project.
-Show which five notes will be uploaded and check for sensitive information.
-Wait for my approval of the destination and contents before running
---create-private NAME without --dry-run. Never upload project code.
-Check that my assistant loads AGENTS.md. Leave global settings alone.
-If connected, verify sync with node .living-context/sync.cjs check
-and give me the exact second-device prompt with my OWNER/REPO filled in.
+```text
+Help me set up Living Context v1.3.0 in this folder.
+Ask what I work on, one thing a new chat should remember, and whether
+I want local notes or private sync. Suggest 2–4 short topics in my words.
+Show an example of where a decision and a tentative idea would go.
+Let me adjust the topics, or keep the original project files.
+Keep existing notes and instructions. Never change a project's topics in place.
+
+Check Node 18+. For sync, check GitHub CLI and gh auth status.
+Help me install anything missing with my permission, then wait for me
+to sign in through gh auth login --hostname github.com if needed.
+Get https://github.com/triple-m-770/living-context/archive/refs/tags/v1.3.0.zip
+Extract outside my project. Inspect install.cjs and sync.cjs.
+From my folder, run the installer with Node and --dry-run first.
+Use --topics "First topic,Second topic" with my actual choices on a new
+project only. Omit --topics for the original files. Add --create-private NAME
+only for sync. Show me the files, account and destination. Check for
+sensitive content. Wait for approval before uploading any notes.
+Repeat without --dry-run if safe. Stop on conflicts. No global changes.
+Verify AGENTS.md and open .living-context/STATE.md. For sync, run
+node .living-context/sync.cjs check. Give me the second-device prompt
+from this README with the correct OWNER/REPO already filled in.
 ```
 
-Already using Living Context locally? Use the same prompt in that folder. Keep a backup. On an unmodified installation the sync option adds instructions and keeps your notes. Customized instructions need a manual review.
+Prefer a guided terminal? Run the command below from your project. Type your own topics or press Enter to keep the original files. The wizard shows the folder and files before you confirm.
+
+```sh
+npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-1.3.0.tgz -- living-context --setup
+```
+
+**Already using Living Context?** Existing notes keep their names and history. To try different topics, start in a new folder. With sync, use a new private notes repo for that folder. Review and transfer the records you want to keep.
 
 ### Second device
 
-Open the matching project or an empty folder on the second computer. Replace `OWNER/REPO` below with the name printed on the first device.
+Open the matching project or an empty folder on another computer. Replace `OWNER/REPO` with the name from setup. **Your topics come with the notes.**
 
 ```text
 Connect this folder to my existing Living Context notes in OWNER/REPO.
-Use Node and GitHub CLI signed into the same personal GitHub account.
-Get https://github.com/triple-m-770/living-context/archive/refs/tags/v1.2.0.zip
+Check Node 18+, GitHub CLI and gh auth status. Help me sign into the
+same personal account if needed. Never ask me for a token.
+Get https://github.com/triple-m-770/living-context/archive/refs/tags/v1.3.0.zip
 Extract outside my project and inspect install.cjs and sync.cjs.
 From my project folder run the installer with --join OWNER/REPO --dry-run,
 then --join OWNER/REPO if safe. Stop if local notes differ. Keep both copies.
@@ -145,38 +175,38 @@ A regular chat needs a working connection to the source. Some apps index changes
 </details>
 
 <details>
-<summary><b>Prefer the terminal? Run one command per device</b></summary>
+<summary><b>Terminal shortcuts for local notes, first device and join</b></summary>
 
 Use Node.js 18+ and npm from the project folder. For sync, install [GitHub CLI](https://cli.github.com/) and run `gh auth login --hostname github.com` on each computer. Check `gh auth status` before connecting. Use your own personal account with permission to create private repos on the first device and read and update the notes on both. You don’t need a Git repo for your project.
 
-**First device** · Replace `my-project-notes` with a new name. This creates a private repository and uploads the full contents of the five notes, including existing records. Review them first.
+**First device** · Replace `my-project-notes` with a new name. This creates a private repository and uploads the full contents of your selected notes, including existing records. Review them first. On a new project, append ` --topics "Clients,Materials,Shows"` to choose your files.
 
 ```sh
-npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.2.0/living-context-1.2.0.tgz -- living-context --create-private my-project-notes
+npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-1.3.0.tgz -- living-context --create-private my-project-notes
 ```
 
 **Second device** · Use the exact `OWNER/REPO` from the first command.
 
 ```sh
-npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.2.0/living-context-1.2.0.tgz -- living-context --join OWNER/REPO
+npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-1.3.0.tgz -- living-context --join OWNER/REPO
 ```
 
 **Local only** · Skip GitHub sign-in and use the same installer without a sync option.
 
 ```sh
-npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.2.0/living-context-1.2.0.tgz -- living-context
+npm exec --yes --allow-remote=root --package=https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-1.3.0.tgz -- living-context
 ```
 
 Append ` --dry-run` to preview the local changes and destination. The preview skips GitHub, so it cannot check permissions or compare remote notes. npm downloads the installer. The remote flag permits that package on npm 12. If older npm warns about it, omit that flag.
 
-For a direct download, extract the [source archive](https://github.com/triple-m-770/living-context/archive/refs/tags/v1.2.0.zip) outside the project. Run `node "/path/to/install.cjs"` from the project folder with the same flags. Keep `sync.cjs` beside the installer. Local mode works offline.
+For a direct download, extract the [source archive](https://github.com/triple-m-770/living-context/archive/refs/tags/v1.3.0.zip) outside the project. Run `node "/path/to/install.cjs"` from the project folder with the same flags. Keep `sync.cjs` beside the installer. Local mode works offline.
 
 </details>
 
 <details>
 <summary><b>Prefer a download? Start locally without a terminal</b></summary>
 
-1. [Download the starter folder](https://github.com/triple-m-770/living-context/releases/download/v1.2.0/living-context-starter.zip). Extract it and open the **Living Context** folder inside.
+1. [Download the starter folder](https://github.com/triple-m-770/living-context/releases/download/v1.3.0/living-context-starter.zip). Extract it and open the **Living Context** folder inside.
 2. Check for `AGENTS.md` and `.living-context`. Your file manager may hide folders starting with a dot.
 3. Open a fresh chat in the folder. To add private sync later, use the first-device prompt. **Never drag the starter over existing files.**
 
@@ -189,6 +219,22 @@ For a direct download, extract the [source archive](https://github.com/triple-m-
 3. Open a fresh chat on the other device or in another assistant with access to the folder. Ask, “Draft the June 12 launch announcement.”
 
 **Look for a challenge.** The assistant should flag June 18 and ask whether the plan changed. If it silently uses June 12, check the loaded instructions and latest saved record before relying on it.
+
+<details>
+<summary><b>See a real two-device test with a fictional print studio</b></summary>
+
+We tried this in separate Codex sessions on a Windows laptop and a Linux server. The project had three notebooks for commissions, paper and ink, and exhibitions.
+
+| Conversation | What happened |
+| --- | --- |
+| Laptop · The gallery orders 24 prints. Foil is an idea. | The assistant recorded the order and kept foil tentative. |
+| Server · “Can we deliver on May 9?” | It caught the old deadline. Paper arrives May 12, so delivery moved to May 16. |
+| Server · The order changes to 18 numbered prints plus two archive proofs. No foil. | It linked the old decision to the new one and shared the update. |
+| Laptop · “Do I still need 24 numbered copies and gold foil?” | It refreshed the old notes and answered **20 total, no foil**. |
+
+The summary and all three notebooks matched on both machines. An earlier “do not send anything” instruction kept the update local. If you mean “no client messages,” say that private note sync is still allowed. Check for a shared revision before relying on another device.
+
+</details>
 
 ## Setup details
 
@@ -214,6 +260,21 @@ Keep existing instructions. Add each import only once. File access and instructi
 </details>
 
 <details>
+<summary><b>Stuck during setup?</b></summary>
+
+| What happened | What to do |
+| --- | --- |
+| The terminal doesn’t recognize `node` or `gh` | Install the missing tool from the links above. Reopen your terminal and restart your assistant. |
+| PowerShell says “Unknown cli flag” when piping answers to npm | Run the guided command interactively or replace `npm` with `npm.cmd` on Windows. Keep the `--` before `living-context`. |
+| You’re signed out or the wrong account is active | Run `gh auth status`. Sign in with `gh auth login --hostname github.com` or choose the intended account with `gh auth switch`. Retry setup. |
+| The repository name is taken | For a new project choose a new name. On another device use `--join OWNER/REPO` for the private **notes** repository. |
+| A command works in the terminal but fails in the assistant | Check whether that assistant can run Node, use GitHub CLI and reach `api.github.com`. Grant only the required access. Verify with `node .living-context/sync.cjs check` inside the assistant. |
+| You see local edits after a conversation | Ask your assistant to verify the pending files and share only the intended updates. Wait for a revision before switching devices. |
+| You already have different notes | Keep both sets. Join in an empty folder and compare them before merging. |
+
+</details>
+
+<details>
 <summary><b>Check, pause or recover private sync</b></summary>
 
 Run these from the project folder, or ask your assistant to do it.
@@ -230,9 +291,9 @@ Run these from the project folder, or ask your assistant to do it.
 
 **If you’re offline**, keep working locally. Once online, check again and review any unshared edits. Pause is per device. Local edits made while paused may still be pending when you resume.
 
-**If both copies changed**, sync stops even if the edits are in different files. Back up the local notes separately. Compare them with the private repo. With your approval, restore the five local notes to the current remote version, run `refresh` to confirm the match, then reapply the local decisions you want to keep and check before sharing. Keep the history of any reversed decisions.
+**If both copies changed**, sync stops even if the edits are in different files. Back up the local notes separately. Compare them with the private repo. With your approval, restore all your local notes to the current remote version, run `refresh` to confirm the match, then reapply the local decisions you want to keep and check before sharing. Keep the history of any reversed decisions.
 
-**If a sync was interrupted**, check the remote revision and local notes before retrying. The helper saves `before-sync-*.json` in the notes folder before replacing local files. These backups contain private text. Archive or remove old ones as needed. Only clear `sync.lock` when you’ve verified that no sync is running. If first setup stopped after creating a repository, check its contents before retrying. If the five notes arrived, use `--join` in a clean folder. If only the initial README arrived, choose a new name and review the unused repo separately.
+**If a sync was interrupted**, check the remote revision and local notes before retrying. The helper saves `before-sync-*.json` in the notes folder before replacing local files. These backups contain private text. Archive or remove old ones as needed. Only clear `sync.lock` when you’ve verified that no sync is running. If first setup stopped after creating a repository, check its contents before retrying. If all notes arrived, use `--join` in a clean folder. If only the initial README arrived, choose a new name and review the unused repo separately.
 
 **Keep one connection per project.** Use separate local folders on each device. Avoid layering a folder-sync service over the helper’s files. The helper checks the owner, private visibility, repository and branch identity, expected file list and revision. It refuses linked files, invalid text, notes over 256 KiB each and some common secret patterns. Keep the private repo dedicated to the notes. Adding other files there stops sync.
 
@@ -241,7 +302,7 @@ Run these from the project folder, or ask your assistant to do it.
 <details>
 <summary><b>Already using v1.0.0 or v1.0.1?</b></summary>
 
-Back up your project. Ask your assistant to preview the v1.2.0 installer with `--upgrade --dry-run` and check the path. Then run it with `--upgrade`. You can also append those flags to the terminal command above.
+Back up your project. Ask your assistant to preview the v1.3.0 installer with `--upgrade --dry-run` and check the path. Then run it with `--upgrade`. You can also append those flags to the terminal command above.
 
 Only an untouched Living Context instruction block from v1.0.x can be upgraded automatically. The installer keeps all notes and surrounding instructions. It stops on customized rules. A normal reinstall leaves a complete setup alone.
 
@@ -262,6 +323,10 @@ You can work normally. The instructions ask your assistant to record lasting cha
 <summary><b>What gets saved, and where?</b></summary>
 
 `AGENTS.md` contains the assistant’s instructions. The notes live in `.living-context/` as ordinary text files. Open any of them in a text editor.
+
+Every project has `STATE.md` with a short **Now** section and a **Record guide** that points to your topics. For example, “Art supplies” becomes `ART-SUPPLIES.md`. Choose 1–8 distinct topics of up to 40 characters each. Use commas between topics. International labels are preserved in headings, with portable numbered filenames when needed. Custom projects keep the chosen list in `topics.json` locally and in the private README when connected. Only those named notes and the summary sync. Extra files stay local. Avoid editing the list or renaming the files by hand.
+
+If you skip custom topics, the original layout is available.
 
 | File | What belongs there |
 | --- | --- |
@@ -285,7 +350,7 @@ Living Context is free under the MIT license. Your AI provider’s usual charges
 <details>
 <summary><b>Is my work private? Can I pause updates?</b></summary>
 
-Local mode keeps notes on your computer. Private sync sends the five Markdown files to your GitHub account and adds a short README. The helper uses GitHub CLI authentication. Anyone with repository access can read the notes and their history. Review access, keep the repo private and check for sensitive information yourself. Automated checks can miss secrets.
+Local mode keeps notes on your computer. Private sync sends `STATE.md` and the selected Markdown files to your GitHub account and adds a short README. The helper uses GitHub CLI authentication. Anyone with repository access can read the notes and their history. Review access, keep the repo private and check for sensitive information yourself. Automated checks can miss secrets.
 
 The installer puts a `.gitignore` in the notes folder to keep new notes out of normal Git staging. `AGENTS.md` remains visible to Git. Review it before sharing. Git ignore rules do not encrypt files, protect already tracked data or block other sync services. Your AI provider may receive content your assistant reads. Keep secrets, personal data and raw conversations out of the notes.
 
@@ -309,4 +374,4 @@ Pause sync on connected devices. Archive `.living-context/` if you want the note
 
 ---
 
-<p align="center"><b>Living Context · v1.2.0</b> &nbsp; · &nbsp; <a href="LICENSE">MIT license</a> &nbsp; · &nbsp; <a href="#get-started">Back to setup ↑</a></p>
+<p align="center"><b>Living Context · v1.3.0</b> &nbsp; · &nbsp; <a href="LICENSE">MIT license</a> &nbsp; · &nbsp; <a href="#get-started">Back to setup ↑</a></p>

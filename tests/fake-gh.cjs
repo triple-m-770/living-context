@@ -12,7 +12,7 @@ require('node:child_process').spawnSync = (bin,args,options) => {
   const r = JSON.parse(fs.readFileSync(routeFile));
   const save = () => fs.writeFileSync(routeFile,JSON.stringify(r));
   const ok = data => ({status:0,stdout:JSON.stringify(data)});
-  const fail = {status:1,stderr:'DO NOT LOG AUTH DATA'};
+  const fail = {status:1,stderr:'DO NOT LOG AUTH DATA '+(r.hint || '')};
   if (r.offline) return fail;
   if (route === 'user') return ok({login:'demo'});
   if (route === 'user/repos') {
@@ -25,6 +25,7 @@ require('node:child_process').spawnSync = (bin,args,options) => {
   if (route.startsWith('repos/demo/workshop/compare/')) return ok({status:r.history || 'ahead'});
   assert.equal(route,'graphql');
   if (body.query.startsWith('query')) {
+    if (!r.id) return fail;
     assert.deepEqual(body.variables,{owner:'demo',name:'workshop'});
     const entries = Object.entries(r.files).map(([name,text])=>({
       name,mode:r.mode || 33188,object:{text,byteSize:Buffer.byteLength(text),isBinary:false,isTruncated:false}
