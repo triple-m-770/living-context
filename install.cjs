@@ -3,16 +3,22 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash, randomUUID } = require('node:crypto');
+// v1.0.0 and v1.0.1 shipped the same block. Never upgrade a customized one.
+const previousBlockHash = '5ba93d45d7d72a4c0c8f92d58cb3c3d095a41cb2691f73c277101190742fe410';
 const begin = '<!-- living-context:start -->';
 const end = '<!-- living-context:end -->';
 const instructions = `${begin}
 ## Living Context
 
-Start project work with [.living-context/STATE.md](.living-context/STATE.md).
-Follow its links only as needed. Search by heading, topic or record ID before
-reading whole files. Expand for dependencies, uncertainty or conflicts. Recheck
-the current record when resuming, changing direction or making a consequential decision.
-If the notes are missing, say so and ask before recreating them.
+Use only this project's [.living-context/STATE.md](.living-context/STATE.md).
+Start with Now for routine status. If the project or subject is ambiguous, ask.
+For a decision, dependency, change of order or missing fact, use the Record
+guide and open the relevant passages before advising. Find the requested item
+by heading or ID. Check current commitments, prerequisites, evidence and later
+corrections. Read just enough to resolve the question. Report what is possible,
+what is agreed and what is still unknown. Cite the underlying IDs and dates.
+Flag missing access. Ask before recreating missing notes.
 
 During discussion, research, planning and implementation, check for material
 changes before each substantive reply. "Don't build yet" pauses deliverables
@@ -27,8 +33,9 @@ provisional. If a suggestion conflicts with an established decision, explain the
 impact and ask before switching. Once confirmed, link both records, mark the old
 one superseded and preserve its rationale. Don't ask twice for the same confirmation.
 
-When direction, priorities or status change, synchronize STATE.md in the same
-turn. Keep it short and point to current records. Verify the edits and links.
+When direction, priorities or status change, update Now in the same turn.
+Keep it within the first 15 lines. Maintain short topic-to-record pointers
+under Record guide. Prefer stable IDs over line numbers. Verify edited links.
 If concurrent changes conflict, stop and surface them. Mention material saves
 or anything left unsaved briefly in the reply.
 
@@ -42,16 +49,21 @@ const files = {
   '.gitignore': '*\n',
   'STATE.md': `# Current project state
 
-Start from the user's first real task. Replace this paragraph with the current
-goal, priority, constraints and next open question as they become clear.
-Link to the relevant record IDs. Do not invent decisions or require onboarding.
+## Now
 
-## Where to look
+From the first real conversation, replace this text with the project name,
+date, current commitments, next action and what remains uncertain.
+Keep the names and meanings of recurring milestones clear. No invented facts.
 
-- [Business and project direction](BUSINESS.md) — goals, audience, scope and agreements
-- [Architecture](ARCHITECTURE.md) — design, dependencies and trade-offs
-- [Technical evidence](TECHNICAL.md) — observations, tests and limitations
-- [Agent development](AGENT-DEVELOPMENT.md) — repeated problems and proposed fixes
+## Record guide
+
+- [Goals and commitments](BUSINESS.md) — B records for scope, audience and agreements
+- [Plans and dependencies](ARCHITECTURE.md) — A records for choices and prerequisites
+- [Evidence](TECHNICAL.md) — T records for observations, tests and limitations
+- [Workflow](AGENT-DEVELOPMENT.md) — W records for repeated problems and proposed fixes
+
+Add short topic and ID pointers as decisions accumulate. For readers that only
+support line ranges, add location hints and verify IDs after edits.
 `,
   'BUSINESS.md': '# Goals, scope and decisions\n\nUse B-001 onward. Keep ideas and open questions separate from commitments.\n',
   'ARCHITECTURE.md': '# Design and architecture\n\nUse A-001 onward. Preserve alternatives and reasons for significant choices.\n',
@@ -65,14 +77,48 @@ function inspect(file) {
   return info;
 }
 
+function updateBlock(agents, info, old, text, dry) {
+  const start = text.indexOf(begin);
+  const stop = text.indexOf(end) + end.length;
+  const current = text.slice(start, stop);
+  const normalized = current.replaceAll('\r\n', '\n');
+  if (normalized === instructions) {
+    console.log('Living Context is already up to date. No changes made.');
+    return;
+  }
+  if (createHash('sha256').update(normalized).digest('hex') !== previousBlockHash) {
+    throw Error('The Living Context instructions have been edited or are unrecognized. Review manually. Nothing changed.');
+  }
+  const block = current.includes('\r\n') ? instructions.replaceAll('\n', '\r\n') : instructions;
+  const next = text.slice(0, start) + block + text.slice(stop);
+  if (Buffer.byteLength(next) > 32768) throw Error('AGENTS.md would exceed 32 KiB. Review instruction length.');
+  console.log('Update only the original v1.0 instructions in ' + agents + '. All notes stay in place.');
+  if (dry) return;
+  const temp = agents + '.' + randomUUID() + '.tmp';
+  const fd = fs.openSync(temp, 'wx', info.mode & 0o777);
+  try {
+    try { fs.writeFileSync(fd, next); } finally { fs.closeSync(fd); }
+    const fresh = inspect(agents);
+    if (!fresh?.isFile() || fresh.nlink !== 1 || fresh.ino !== info.ino || !fs.readFileSync(agents).equals(old)) {
+      throw Error('AGENTS.md changed during upgrade. Try again after reviewing it.');
+    }
+    fs.renameSync(temp, agents);
+  } catch (err) {
+    fs.rmSync(temp, { force: true });
+    throw err;
+  }
+  console.log('Updated. Open a fresh chat and check the existing project notes.');
+}
+
 function install() {
   const args = process.argv.slice(2);
   if (args.includes('--help')) {
-    console.log('Usage: living-context [--dry-run] [project-directory] (default: current folder)');
+    console.log('Usage: living-context [--dry-run] [--upgrade] [project-directory] (default: current folder)');
     return;
   }
   const dry = args.includes('--dry-run');
-  const paths = args.filter(arg => arg !== '--dry-run');
+  const upgrade = args.includes('--upgrade');
+  const paths = args.filter(arg => arg !== '--dry-run' && arg !== '--upgrade');
   if (paths.length > 1 || paths[0]?.startsWith('-')) throw Error('Check arguments with --help.');
   const root = fs.realpathSync(paths[0] || process.cwd());
   if (!fs.statSync(root).isDirectory() || root === path.parse(root).root) throw Error('Choose a project folder.');
@@ -89,11 +135,13 @@ function install() {
     if (text.split(begin).length === 2 && text.split(end).length === 2 &&
         text.indexOf(begin) < text.indexOf(end) && existing?.isDirectory() &&
         Object.keys(files).every(name => inspect(path.join(dir, name))?.isFile())) {
-      console.log('Living Context already present. No changes made.');
+      if (upgrade) return updateBlock(agents, info, old, text, dry);
+      console.log('Living Context already present. No changes made. Use --upgrade to update unmodified v1.0 instructions.');
       return;
     }
     throw Error('Existing .living-context or incomplete installation. Review it manually. Nothing overwritten.');
   }
+  if (upgrade) throw Error('No complete installation here. Check the folder before installing.');
   const newline = text.includes('\r\n') ? '\r\n' : '\n';
   const block = ((old.length ? '\n\n' : '') + instructions + '\n').replaceAll('\n', newline);
   if (old.length + Buffer.byteLength(block) > 32768) throw Error('AGENTS.md would exceed 32 KiB. Review instruction length before installing.');

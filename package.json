@@ -1,11 +1,11 @@
 {
   "name": "living-context",
-  "version": "1.0.1",
-  "description": "Project memory in plain Markdown for AI agents that share a working folder",
+  "version": "1.1.0",
+  "description": "Give your AI project memory you can read, edit and take to your next chat.",
   "license": "MIT",
   "repository": "github:triple-m-770/living-context",
   "bin": { "living-context": "install.cjs" },
-  "files": ["install.cjs"],
+  "files": ["install.cjs", "chat-rule.txt", "assets/*.svg"],
   "engines": { "node": ">=18" },
   "scripts": { "test": "node --test test.cjs" }
 }

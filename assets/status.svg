@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 148" width="900" height="148" role="img" aria-label="Quick update. 1 of 8 sample notes. Only the current summary.">
+<rect width="900" height="148" fill="#102136" rx="18"/>
+<g font-family="Arial, Helvetica, sans-serif"><text x="31" y="42" fill="#f4fbff" font-size="25" font-weight="bold">Quick update</text>
+<text x="868" y="42" fill="#9afadc" font-size="24" text-anchor="end">1 of 8 notes</text>
+<rect x="32" y="61" rx="6" width="96" height="26" fill="#69f1c4"/>
+<rect x="138" y="61" rx="6" width="96" height="26" fill="#344a61"/>
+<rect x="244" y="61" rx="6" width="96" height="26" fill="#344a61"/>
+<rect x="350" y="61" rx="6" width="96" height="26" fill="#344a61"/>
+<rect x="456" y="61" rx="6" width="96" height="26" fill="#344a61"/>
+<rect x="562" y="61" rx="6" width="96" height="26" fill="#344a61"/>
+<rect x="668" y="61" rx="6" width="96" height="26" fill="#344a61"/>
+<rect x="774" y="61" rx="6" width="96" height="26" fill="#344a61"/>
+<text x="31" y="124" fill="#c5d8e9" font-size="23">Only the current summary</text>
+</g></svg>
