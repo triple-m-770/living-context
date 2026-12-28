@@ -1,28 +1,86 @@
-<p align="center">
-  <img src="assets/cover.svg" width="100%" alt="Living Context — New chat. Same project. Give your AI a memory you can open." />
-</p>
-
-<p align="center">
-  <b><a href="#get-started">Start</a></b> &nbsp; · &nbsp;
-  <a href="#try-it">Demo</a> &nbsp; · &nbsp;
-  <a href="#choose-your-setup">Setup options</a> &nbsp; · &nbsp;
-  <a href="#questions">Questions</a>
-</p>
-
-**Living Context** helps your AI pick up where you left off. As you work, your AI keeps the important decisions, open questions and reasons in a few small files inside your project. Open the same folder in a fresh chat and your next assistant can continue.
-
 <picture>
-  <source media="(max-width: 640px)" srcset="assets/handoff-small.svg">
-  <img src="assets/handoff.svg" width="100%" alt="You ask for 40 printed guides and suggest tablets for later. The next chat knows to bring printed guides and treats tablets as an idea." />
+  <source media="(max-width: 640px)" srcset="assets/cover-small.svg">
+  <img src="assets/cover.svg" width="100%" alt="Living Context. One project memory across tools and devices. Claude Code, Codex and a phone chat can all read the same project notes." />
 </picture>
 
-Use it for a client project, a course, a book or a codebase. You need an AI assistant that can read and edit files in the project folder. **Free and open source. No server to set up.**
+**Tell one AI what changed. Let the next one catch what you missed.**
+
+Living Context gives your AI assistants a shared record of **what you decided, why, and what changed**. As you work, your assistant updates the notes. You can switch tools or devices without explaining the whole project again.
+
+Say you tell Claude Code on your laptop that a client pushed back the launch. A week later, you open Codex on another computer connected to the same notes.
+
+> **You** · Draft the announcement for our June 12 launch.
+>
+> **Codex** · The client moved the launch to **June 18** to allow time for the June 16 review. Has the date changed again, or should I use June 18?
+
+The new chat can catch the old date **before it ends up in a client email**.
+
+<p align="center">
+  <b><a href="#get-started">Get started</a></b> &nbsp; · &nbsp;
+  <a href="#connect-your-tools">Connect your tools</a> &nbsp; · &nbsp;
+  <a href="#questions">FAQ</a>
+</p>
+
+## See what carries over
+
+You also discussed a private preview. Living Context asks your assistant to keep that idea separate from what the client approved.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/decision-small.svg">
+  <img src="assets/decision.svg" width="100%" alt="June 12 is the old launch date. June 18 is confirmed after a June 16 review. A preview is only an idea." />
+</picture>
+
+**Choose a conversation** to see how the same notes lead to different answers.
+
+<details>
+<summary><b>On your phone</b> · “What have we actually promised the client?”</summary>
+
+> We agreed to a public launch on **June 18**. We discussed a preview, but I can’t find approval to invite customers.
+
+A connected chat can answer from the current notes without the original conversation. Read access is enough for this question.
+
+</details>
+
+<details>
+<summary><b>In a planning chat</b> · “Could we invite a few customers on June 12?”</summary>
+
+> Customers would see the product four days before the team reviews it. Does the review apply to previews too?
+
+The assistant checks the reason for the earlier change. Exploring a preview leaves the public launch date alone.
+
+</details>
+
+<details>
+<summary><b>Back at your desk</b> · “The client confirmed June 20. We need two more days to test.”</summary>
+
+> I’ve updated the launch date to **June 20** and kept the earlier dates and reasons in the project history.
+
+<picture>
+  <source media="(max-width: 640px)" srcset="assets/revision-small.svg">
+  <img src="assets/revision.svg" width="100%" alt="June 20 is now confirmed for extra testing. June 12 and June 18 remain in the decision history." />
+</picture>
+
+An assistant with write access saves the decision and updates the summary. Once the change reaches the other devices, the next chat can explain why June 20 replaced June 18. Updating the notes doesn’t send an email or change a calendar.
+
+</details>
+
+## Connect your tools
+
+**You own the memory.** It lives in plain text files you can read, correct and take with you. Each assistant needs access to the project notes. Your full chat history can stay where it is.
+
+| Where you work | How the decision gets there |
+| --- | --- |
+| **Claude Code → Codex** on one computer | Open the same project folder in both. Each assistant reads the notes the other saved. |
+| **Laptop → desktop or cloud** | Connect both to the same private folder or keep their copies in sync. Check that the latest update has arrived before continuing. |
+| **Computer → phone** | Open the project through a remote session, or let a chat app read a private copy of the notes. An independently hosted copy can stay available while your computer is off. |
+
+**Install once in the project folder.** The starter works locally. For multiple devices, you choose the private connection and give each assistant the access it needs. Living Context doesn’t upload your work or run its own sync service.
 
 ## Get started
 
-**1 · Open your project** in a file-capable assistant such as Codex, Claude Code, Gemini CLI or Grok Build. An empty practice folder works too.
+**1 · Open a project folder.** Pick an assistant that can read and edit files. An empty practice folder works if you want to try the example first.
 
-**2 · Copy this into the chat.** Your assistant needs permission to run commands. If you prefer to do it yourself, expand the download option below.
+**2 · Paste this into your assistant.** If it can’t run commands, use the starter folder below.
 
 ```text
 Set up Living Context v1.1.0 in this project only.
@@ -59,91 +117,15 @@ For offline use, download the [source archive](https://github.com/triple-m-770/l
 
 </details>
 
-**3 · Check it in two chats.** In a practice folder, try the example below. In a real project, substitute a real decision.
+**3 · Test the handoff.** In a practice folder, try the example below. For a real project, use a real decision.
 
-| In the first chat | In a fresh chat in the same folder |
-| --- | --- |
-| “We’re printing 40 workshop guides. Maybe we’ll try tablets later.” | “What should I bring to the workshop?” |
+1. Tell your first assistant, “We moved the launch from June 12 to June 18 because the review is on June 16.”
+2. Check that the new date and reason appear in `.living-context/STATE.md` or its linked notes.
+3. Open a fresh chat, preferably in a different assistant with access to that folder. Ask, “Draft the June 12 launch announcement.”
 
-**Look for 40 printed guides.** Tablets should stay optional. If you get asked to start over, check [your assistant’s setup](#choose-your-setup).
-
-## Try it
-
-**Pick a question to see what changes.** Each example opens right here. The bars count the notes needed from a fictional set of eight. They illustrate the lookup and don’t measure token savings.
-
-<details open>
-<summary><b>What should I bring?</b> &nbsp; · &nbsp; Quick answer</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="assets/status-small.svg">
-  <img src="assets/status.svg" width="100%" alt="1 of 8 sample notes. The current summary has the answer." />
-</picture>
-
-> Bring **40 printed guides**. Tablets are still an idea for a future session.
-
-The short summary already has the answer. There’s no reason to open the venue contract or the printer’s schedule.
-
-</details>
-
-<details>
-<summary><b>Could we move the workshop to Friday morning?</b> &nbsp; · &nbsp; Check dependencies</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="assets/decision-small.svg">
-  <img src="assets/decision.svg" width="100%" alt="4 of 8 sample notes. Check the summary, venue booking, delivery timing and change deadline." />
-</picture>
-
-> The room is available Friday morning, but the guides arrive Friday afternoon. **Keep Saturday** unless the printer confirms an earlier delivery before Wednesday’s booking deadline.
-
-Here the assistant needs the booking, print schedule and deadline. Knowing the original workshop date alone would miss the problem.
-
-</details>
-
-<details>
-<summary><b>Let’s switch to tablets instead.</b> &nbsp; · &nbsp; Change a decision</summary>
-
-<picture>
-  <source media="(max-width: 640px)" srcset="assets/conflict-small.svg">
-  <img src="assets/conflict.svg" width="100%" alt="2 of 8 sample notes. Compare the current summary with the original print decision." />
-</picture>
-
-> We chose 40 printed guides because the room has unreliable Wi-Fi. Should we replace that plan with tablets that work offline?
-
-<details>
-<summary><b>Yes, we tested offline access. Switch to tablets.</b></summary>
-
-**The next chat should see the new decision.**
-
-| Record | What the assistant keeps |
-| --- | --- |
-| Current plan | Bring tablets with the guides downloaded. |
-| Earlier decision | ~~Print 40 guides.~~ Replaced after the offline test. |
-| Reason | Participants can read the material without Wi-Fi. |
-
-The old decision keeps its history. The new one guides future work. A real order with a printer would still need separate handling.
-
-</details>
-</details>
-
-<details>
-<summary>See all eight sample notes</summary>
-
-| Note | What it says |
-| --- | --- |
-| Current summary | Saturday workshop, 40 printed guides. Tablets are a possible alternative. |
-| Print decision | The room’s Wi-Fi is unreliable. Use paper. |
-| Booking | Friday morning and Saturday are available. |
-| Delivery | The printer expects to deliver on Friday afternoon. |
-| Deadline | Room changes close on Wednesday. |
-| Catering | Lunch includes a vegetarian option. |
-| Recording | The presenter has a microphone. |
-| Follow-up | Send the survey after the workshop. |
-
-</details>
+**Look for a challenge.** The assistant should flag June 18 and ask whether the plan changed. If it silently uses June 12, check the folder, instructions and latest saved record before relying on it.
 
 ## Choose your setup
-
-The folder holds the memory. An assistant needs access to that folder and its instructions. You can switch assistants without having to copy a conversation.
 
 <details>
 <summary><b>Codex · Claude Code · Gemini CLI · Grok Build</b></summary>
@@ -167,13 +149,15 @@ Keep existing instructions. Add each import only once. File access and instructi
 </details>
 
 <details>
-<summary><b>Phone, another computer or a regular chat app</b></summary>
+<summary><b>Connect another computer, a cloud workspace or your phone</b></summary>
 
-**Same computer, accessed remotely.** Connect to that computer and select the original project folder. It needs to be online. Try the two-chat check above.
+**Choose one connection for this project.**
 
-**Another computer or a cloud workspace.** Make the same reviewed notes available through an approved private folder or private repository. Use one project per source. Confirm the newest decision is visible before working. Finish saving on one device before editing on another. The starter runs locally and does not upload or synchronize files.
+- **Remote session.** Open the same project on a computer you control. It must be online. No second copy is needed.
+- **Private synced folder.** Put the project in a folder both devices can reach. Check that the sync service includes hidden files and that the second device has the newest `STATE.md`. Finish saving on one device before editing on another.
+- **Private Git repository.** The starter intentionally excludes `.living-context/` from normal Git updates. Cloning your code alone won’t bring the notes with it. Use a separate private notes repository if you need one. Share only reviewed files, update the copy after changes, and point each assistant to the same branch and notes folder. Keep private notes out of public repositories.
 
-**Regular chat with read access.** First connect a private source containing the notes. Copy the rule below into that project's instructions, replacing the last line with the correct folder or private repository, branch and path. If the app cannot read the source, use an assistant with access to the folder.
+**For a phone chat**, connect an app that can read your chosen private source. Paste this rule into the project’s instructions and replace the last line. It works for questions. To save new decisions, use an assistant with write access to the project.
 
 ```text
 Living Context — private chats only. Use the active project.
@@ -186,7 +170,7 @@ Cite dated evidence and flag anything you could not verify.
 Project source: [your authorized folder or private repo, branch and path]
 ```
 
-Try a question whose answer appears only in a detailed record. Check the date and the source. Use an assistant with write access to save changes. Avoid giving general chats a default client folder when you work on several projects.
+**Check the connection.** From the second device, ask what changed and why. Compare the answer with the latest dated note. If you work with several clients, set a separate source for each project. If two copies disagree, keep both and resolve the difference before editing again.
 
 </details>
 
@@ -202,6 +186,13 @@ To organize existing notes, ask your assistant to keep all history, add a short 
 </details>
 
 ## Questions
+
+<details>
+<summary><b>Do I have to say “remember this” every time?</b></summary>
+
+You can work normally. The instructions ask your assistant to record lasting changes during a conversation, even during planning. When you return, it starts with the current summary. If a question depends on an earlier decision or a technical constraint, it follows the relevant records to check the details. You can always read or correct those records yourself.
+
+</details>
 
 <details>
 <summary><b>What gets saved, and where?</b></summary>

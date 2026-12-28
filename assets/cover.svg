@@ -1,69 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="424" viewBox="0 0 1200 424" role="img" aria-labelledby="t d">
-  <title id="t">Living Context</title>
-  <desc id="d">New chat. Same project. A stack of project notes connects two conversations.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" x2="1" y2=".35">
-      <stop stop-color="#0a1725"/><stop offset=".58" stop-color="#0b1b2e"/><stop offset="1" stop-color="#10273a"/>
-    </linearGradient>
-    <radialGradient id="glow">
-      <stop stop-color="#06dab0" stop-opacity=".31"/><stop offset="1" stop-color="#04bcae" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="page" x1=".2" y1="0" x2=".8" y2="1">
-      <stop stop-color="#f7fffa"/><stop offset="1" stop-color="#a7f4dc"/>
-    </linearGradient>
-    <linearGradient id="edge"><stop stop-color="#32c4a6"/><stop offset=".56" stop-color="#99ffe1"/><stop offset=".57" stop-color="#4ed8bc"/><stop offset="1" stop-color="#12766d"/></linearGradient>
-    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#98ffe0" opacity=".23"/></pattern>
-    <pattern id="grid" width="96" height="48" patternUnits="userSpaceOnUse"><path d="m0 0 96 48m0-48L0 48" fill="none" stroke="#72ffe7" stroke-width=".8" opacity=".11"/></pattern>
-    <linearGradient id="fade"><stop stop-color="#000"/><stop offset=".4" stop-color="#fff"/></linearGradient>
-    <mask id="right"><rect x="430" width="770" height="424" fill="url(#fade)"/></mask>
-    <clipPath id="frame"><rect width="1200" height="424" rx="26"/></clipPath>
-    <path id="tile" d="M-171-13 -30-84Q-6-96 18-84L171-7Q192 4 171 15L30 86Q6 98-18 86L-171 9Q-192-2-171-13Z"/>
-    <path id="side" d="M-181-2V13Q-181 19-171 24L-18 101Q6 113 30 101L171 30Q181 25 181 19V4Z"/>
-    <g id="star"><path d="M0-11 Q1-1 11 0 Q1 1 0 11 Q-1 1-11 0 Q-1-1 0-11Z" fill="#bbffea"/></g>
-    <g id="dot"><circle r="8" fill="#133d43" stroke="#62edc8" stroke-width="2"/><circle r="3.2" fill="#afffe4"/></g>
-  </defs>
-  <g clip-path="url(#frame)">
-    <rect width="1200" height="424" fill="url(#bg)"/>
-    <g mask="url(#right)"><rect width="1200" height="424" fill="url(#grid)"/><rect width="1200" height="424" fill="url(#dots)"/></g>
-    <ellipse cx="883" cy="222" rx="380" ry="315" fill="url(#glow)"/>
-    <g stroke="#57e8c2" fill="none" stroke-width="2" opacity=".72">
-      <path d="m546 370 123-62q13-7 0-14l-42-21q-13-7 0-14l100-50M1022 231l98 49q14 7 0 14l-69 35q-14 7 0 14l168 84"/>
-      <path d="m617-20 141 71q14 7 0 14l-75 37q-14 7 0 14l76 38M956 107l104-52q13-7 26 0l42 21q13 7 26 0l76-38" stroke-dasharray="5 6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 414" width="1200" height="414" role="img" aria-labelledby="title desc">
+<title id="title">Living Context — One project memory across tools and devices</title>
+<desc id="desc">Claude Code on a laptop, Codex on a desktop and a phone chat connect to the same notes. The client moved launch from June 12 to June 18.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" x2="1" y2=".5"><stop stop-color="#0a1627"/><stop offset="1" stop-color="#10273b"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#05e2ad" stop-opacity=".24"/><stop offset="1" stop-color="#04bcae" stop-opacity="0"/></radialGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2=".95" y2=".6"><stop stop-color="#f1fff9"/><stop offset="1" stop-color="#a4f4dc"/></linearGradient>
+  <pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#abf8f2" opacity=".18"/></pattern>
+  <clipPath id="frame"><rect width="1200" height="414" rx="25"/></clipPath>
+  <path id="spark" d="M0-11Q1-1 11 0Q1 1 0 11Q-1 1-11 0Q-1-1 0-11" fill="#acffe3"/>
+</defs>
+<g clip-path="url(#frame)" font-family="Arial, Helvetica, sans-serif">
+  <rect width="1200" height="414" fill="url(#bg)"/>
+  <rect x="640" y="0" width="620" height="430" fill="url(#dots)"/>
+  <ellipse cx="853" cy="209" rx="408" ry="297" fill="url(#glow)"/>
+  <g transform="translate(55 55)" fill="#7cf4ce" stroke="#7cf4ce" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0 10 21 0 42 10 21 20Z"/><path d="M0 20 21 30 42 20M0 30 21 40 42 30" fill="none"/>
+    <text x="60" y="32" stroke="none" fill="#dcfff5" font-weight="bold" font-size="34" letter-spacing="-1">Living Context</text>
+  </g>
+  <g font-size="54" font-weight="bold" letter-spacing="-2.1">
+    <text x="51" y="195" fill="#f6faff">One project memory.</text>
+    <text x="51" y="265" fill="#7cf4ce">Across tools &amp; devices.</text>
+  </g>
+  <text x="56" y="335" fill="#c6d8e9" font-size="26">Carry decisions forward. Catch outdated plans.</text>
+  <g transform="translate(643 30) scale(.94)">
+    <use href="#spark" x="73" y="42"/><use href="#spark" x="243" y="321"/>
+    <path d="M226 186H337M335 55H312Q285 55 285 81V289Q285 315 312 315H335" fill="none" stroke="#52d7b7" stroke-width="3"/>
+    <g stroke="#172940" stroke-width="4" fill="#7efcd1"><circle cx="285" cy="186" r="9"/><circle cx="285" cy="117" r="6"/><circle cx="285" cy="255" r="6"/></g>
+    <g transform="translate(18 83)">
+      <rect x="-2" y="16" width="225" height="199" fill="#8d92eb" rx="18" transform="rotate(-8 110 110)"/>
+      <rect y="8" width="225" height="199" fill="#30c7a5" rx="18" transform="rotate(-4 110 110)"/>
+      <rect width="225" height="199" fill="url(#paper)" rx="18" stroke="#efffff" stroke-width="2"/>
+      <rect x="18" y="21" rx="8" width="32" height="32" fill="#06725b"/>
+      <path d="m26 37 6 6 11-13" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="59" y="45" font-size="23" fill="#13524a" font-weight="bold">Launch date</text>
+      <text x="18" y="109" font-weight="bold" font-size="51" letter-spacing="-2" fill="#0a2d32">June 18</text>
+      <path d="M20 130H204" stroke="#8acabb" stroke-width="2"/>
+      <text x="20" y="167" font-size="22" fill="#276058">Was June 12</text>
+      <path d="M67 160H147" stroke="#276058" stroke-width="2"/>
     </g>
-    <use href="#dot" x="603" y="341"/><use href="#dot" x="1103" y="303"/><use href="#dot" x="704" y="92"/><use href="#dot" x="1090" y="57"/>
-    <use href="#star" x="601" y="176"/><use href="#star" x="1135" y="181"/><use href="#star" x="776" y="377"/><use href="#star" x="995" y="39"/>
-    <g transform="translate(875 276)">
-      <use href="#tile" y="21" fill="#051020" opacity=".56"/>
-      <use href="#side" fill="#4556a5"/><use href="#tile" fill="#7381dc" stroke="#bac2ff" stroke-width="2"/>
-      <path d="m-130 8 138 69 63-31" stroke="#d5d8ff" fill="none" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(325 8)">
+      <rect width="245" height="95" rx="18" fill="#112a40" stroke="#4a7488" stroke-width="2"/>
+      <path transform="translate(39 48)" d="M-20 8V-11Q-20-15-16-15H16Q20-15 20-11V8M-25 9H25L21 15H-21Z" stroke="#7cf4ce" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="78" y="43" fill="#f7fbff" font-size="25" font-weight="bold">Claude Code</text>
+      <text x="78" y="72" fill="#b5ccdd" font-size="22">Laptop</text>
     </g>
-    <g transform="translate(875 215)">
-      <use href="#side" fill="#087e71"/><use href="#tile" fill="#18bf9e" stroke="#7efed7" stroke-width="2"/>
-      <path d="m-130 8 138 69 88-44" stroke="#acffe3" fill="none" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(325 138)">
+      <rect width="245" height="95" rx="18" fill="#112a40" stroke="#4a7488" stroke-width="2"/>
+      <path transform="translate(39 48)" d="M-18-18H18Q22-18 22-14V7H-22V-14Q-22-18-18-18ZM-4 8V15M4 8V15M-12 16H12" stroke="#c3b7ff" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="78" y="43" fill="#f7fbff" font-size="25" font-weight="bold">Codex</text>
+      <text x="78" y="72" fill="#b5ccdd" font-size="22">Desktop</text>
     </g>
-    <g transform="translate(875 151)">
-      <use href="#side" fill="url(#edge)"/><use href="#tile" fill="url(#page)" stroke="white" stroke-width="2"/>
-      <g transform="matrix(1 .5 -1 .5 -6 -72)">
-        <rect x="14" y="14" width="35" height="35" rx="9" fill="#067b65"/>
-        <path d="m23 31 6 7 12-14" fill="none" stroke="#f7fff9" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
-        <g stroke-linecap="round"><path d="M65 24H129M65 38H105" stroke="#14836c" stroke-width="7"/>
-          <path d="M19 69H131M19 86H111M19 103H80" stroke="#72cdb5" stroke-width="7"/>
-        </g>
-      </g>
-    </g>
-    <g transform="translate(1030 128)">
-      <path d="M-45-29Q-45-46-28-46H29Q46-46 46-29V10Q46 27 29 27H-8L-32 45V27Q-45 26-45 10Z" fill="#0a443f" transform="translate(0 6)"/>
-      <path d="M-45-29Q-45-46-28-46H29Q46-46 46-29V10Q46 27 29 27H-8L-32 45V27Q-45 26-45 10Z" fill="#76f7cd" stroke="#d6fff3" stroke-width="2"/>
-      <g fill="#0d534a"><circle cx="-18" cy="-10" r="5"/><circle cy="-10" r="5"/><circle cx="18" cy="-10" r="5"/></g>
-    </g>
-    <g transform="translate(68 72)" stroke="#68f4c7" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M0 10 21 0 42 10 21 20Z" fill="#68f4c7"/><path d="M0 20 21 30 42 20M0 30 21 40 42 30"/>
-    </g>
-    <g font-family="Arial, Helvetica, sans-serif">
-      <text x="128" y="104" font-size="32" font-weight="700" letter-spacing="-.8" fill="#dcfff5">Living Context</text>
-      <text x="63" y="216" font-size="88" font-weight="700" letter-spacing="-4" fill="#f6faff">New chat.</text>
-      <text x="63" y="306" font-size="88" font-weight="700" letter-spacing="-4" fill="#79f5ce">Same project.</text>
-      <text x="68" y="368" font-size="28" fill="#c5d5e1">Give your AI a memory you can open.</text>
+    <g transform="translate(325 268)">
+      <rect width="245" height="95" rx="18" fill="#112a40" stroke="#4a7488" stroke-width="2"/>
+      <path transform="translate(39 48)" d="M-8-21H8Q12-21 12-17V17Q12 21 8 21H-8Q-12 21-12 17V-17Q-12-21-8-21M-3-16H3M-3 15H3" stroke="#7cf4ce" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="78" y="43" fill="#f7fbff" font-size="25" font-weight="bold">Chat</text>
+      <text x="78" y="72" fill="#b5ccdd" font-size="22">Phone</text>
     </g>
   </g>
+</g>
 </svg>
