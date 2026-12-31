@@ -59,6 +59,11 @@ input[type=radio],input[type=checkbox]{width:18px;height:18px;accent-color:var(-
 summary{cursor:pointer;font-weight:650}
 summary small{display:inline}
 details[open] summary{margin-bottom:12px}
+.personal{background:linear-gradient(120deg,#effbf8,#f5f9fb);border-color:#b4ddda}
+.personal summary small{color:var(--accent)}
+.personal .box,.personal details{background:white}
+.personal h3{margin:18px 0 4px}
+.personal .paths{display:block;margin:7px 0 18px;color:var(--muted);font-size:13px;line-height:1.7}
 nav{margin-top:auto;padding-top:28px;flex-wrap:wrap}
 nav:empty{padding-top:0}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}

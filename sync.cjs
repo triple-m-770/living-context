@@ -128,18 +128,33 @@ function remote(call, repo, binding, initial = false) {
   if (binding && !initial) requireThat(JSON.stringify(binding.topics ?? null) === JSON.stringify(topics),
     'Remote topics changed. Keep both copies and review the private README.');
   const state = {topics,repo:r.nameWithOwner,id:r.id,ref:ref.id,branch:ref.name,head:ref.target.oid};
+  let history=[];
   if (!initial && binding && binding.head !== state.head) {
-    requireThat(oid(binding.head) && call('repos/'+repo+'/compare/'+binding.head+'...'+state.head).status === 'ahead',
+    const comparison=oid(binding.head)&&call('repos/'+repo+'/compare/'+binding.head+'...'+state.head);
+    requireThat(comparison.status === 'ahead',
       'Remote history diverged or moved backwards. Review manually.');
+    history=comparison.commits??[];
   }
-  return {state, notes:initial ? {} : select(names,read)};
+  return {state, history, notes:initial ? {} : select(names,read)};
 }
 
-function publish(call, state, notes, keys, first = false) {
+// A single GitHub branch update can only land immediately after its expected
+// parent. Never infer an outcome from the commit clock or an incomplete chain.
+function publicationId(history,parent,head) {
+  for(let i=history.length-1;i>=0;i--){
+    const c=history[i];
+    if(c.sha!==head||c.parents?.length!==1)return;
+    head=c.parents[0].sha;
+    if(head===parent)return c.commit?.message?.trim().match(/\nLiving Context receipt ([a-f0-9-]{36})$/)?.[1];
+  }
+}
+
+function publish(call, state, notes, keys, first = false, id) {
   const additions = keys.map(name => ({path:name, contents:Buffer.from(notes[name]).toString('base64')}));
   if (first) additions.push({path:'README.md',contents:Buffer.from(layout(state.topics).readme).toString('base64')});
   const input = {branch:{id:state.ref},expectedHeadOid:state.head,
     message:{headline:'Update Living Context notes'},fileChanges:{additions}};
+  if(id)input.message.body='Living Context receipt '+id;
   const head = call('graphql',{query:mutation,variables:{input}}).data?.createCommitOnBranch?.commit?.oid;
   requireThat(oid(head), 'Commit unconfirmed. Check GitHub before retrying.');
   return {...state,head};
@@ -172,29 +187,160 @@ function storage(dir,names) {
     if (!old) write('sync.json',next);
     else if (old !== next) replace('sync.json',old,next);
   }
-  function pull(local,next) {
-    const keys = changed(next,digest(local));
+  const info = n => fs.lstatSync(file(n),{throwIfNoEntry:false});
+  const remove = n => fs.unlinkSync(file(n));
+  function record(name,value) {
+    const tmp = '.tmp-'+randomUUID();
+    write(tmp,JSON.stringify(value));
+    fs.renameSync(file(tmp),file(name));
+  }
+  const journal='receive.json';
+  const stage=(id,n)=>'.incoming-'+id+'-'+n;
+  const kept=(id,n,h)=>'.kept-'+id+'-'+n+'-'+h.slice(0,32);
+  // The displaced inode is a backup too. An already-open editor can still
+  // write to it later. Do not claim a clean sync if its content changed.
+  function checkKept(afterReceive=false) {
+    const files=fs.readdirSync(dir).filter(n=>n.startsWith('.kept-')).sort();
+    if(!files.length)return;
+    // One disposable local checksum. Include identity, size, write and change
+    // time. A missing or changed stamp falls back to verifying every backup.
+    const stamp='.verified-backups';
+    const signature=hash(files.map(n=>{
+      const s=fs.lstatSync(file(n),{bigint:true});
+      requireThat(s.isFile()&&s.nlink===1n&&s.size<=262144n,'Unsafe displaced note: '+n);
+      return [n,s.dev,s.ino,s.size,s.mtimeNs,s.ctimeNs].map(String);
+    }));
+    if(!afterReceive&&info(stamp)&&read(stamp)===JSON.stringify(signature))return;
+    for(const n of files) {
+      requireThat(hash(read(n)).slice(0,32)===n.slice(-32),
+        'Conflict. A displaced note changed: '+n+'. Reconcile it and move it aside before syncing.');
+    }
+    if(afterReceive)record(stamp,signature);
+  }
+  // Hard-link only to an absent path. A crashed link+unlink pair may leave
+  // two names for the SAME file. Never relax the regular-file guard otherwise.
+  function detachTwin(a,b) {
+    const x=fs.lstatSync(file(a),{bigint:true,throwIfNoEntry:false});
+    if(!x||x.nlink!==2n)return;
+    const y=fs.lstatSync(file(b),{bigint:true,throwIfNoEntry:false});
+    requireThat(x.isFile()&&y?.isFile()&&x.ino!==0n&&x.ino===y.ino&&x.dev===y.dev,
+      'Unexpected file link during recovery. Inspect both copies.');
+    remove(a);
+  }
+  function finish() {
+    const {id,items,receipt}=JSON.parse(read(journal));
+    requireThat(/^[a-f0-9]{24}$/.test(id)&&Array.isArray(items)&&items.length&&items.length<=names.length&&
+      items.every(({n,old,next})=>names.includes(n)&&[old,next].every(h=>/^[a-f0-9]{64}$/.test(h))),
+      'Invalid receive journal. Keep local copies and inspect before syncing.');
+    let previous,updated;
+    if(receipt){
+      previous=read('sync.json');
+      requireThat(oid(receipt.head)&&names.every(n=>/^[a-f0-9]{64}$/.test(receipt.base[n]))&&
+        items.every(item=>receipt.base[item.n]===item.next),'Invalid receive receipt.');
+      updated=JSON.stringify({...JSON.parse(previous),head:receipt.head,base:select(names,n=>receipt.base[n])},null,2)+'\n';
+      requireThat(hash(previous)===receipt.from||updated===previous,'Binding changed during refresh. Inspect both copies.');
+    }
+    const conflicts=[];
+    for(const {n,old,next} of items) {
+      const tmp=stage(id,n), prev=kept(id,n,old);
+      detachTwin(tmp,n);
+      detachTwin(prev,n);
+      if(!info(tmp)) {
+        // Completed file. A later local change must still be reviewed.
+        requireThat(info(prev),'Missing incoming file. Review the local backup before resuming.');
+        if(hash(read(n))!==next)conflicts.push(n);
+        continue;
+      }
+      requireThat(hash(read(tmp))===next,'Damaged incoming file. Inspect '+tmp);
+      if(!info(prev)&&hash(read(n))===old)fs.renameSync(file(n),file(prev));
+      if(info(prev)&&!info(n)){
+        // Only after the rename do we know which version was displaced.
+        const source=hash(read(prev))===old?tmp:prev;
+        try { fs.linkSync(file(source),file(n)); }
+        catch(err) { if(err.code!=='EEXIST')throw err; }
+        detachTwin(source,n);
+      }
+      requireThat(hash(read(n))===next,'Conflict. Preserved local edit to '+n+'. Compare it with '+tmp+' before resuming.');
+      if(info(tmp))remove(tmp);
+    }
+    // Save the received base *before* clearing recovery, even when another
+    // edit has since reached a completed file. A second refresh is idempotent.
+    if(receipt&&updated!==previous)replace('sync.json',previous,updated);
+    remove(journal);
+    requireThat(!conflicts.length,'Conflict. Preserved local edits in '+conflicts.join(', ')+'. Reconcile before syncing.');
+    checkKept(true);
+  }
+  function pull(local,next,keys=changed(next,digest(local)),receipt) {
     if (!keys.length) return;
-    const backup = 'before-sync-'+randomUUID()+'.json';
+    const id=randomUUID().replaceAll('-','').slice(0,24),backup='before-sync-'+id+'.json';
     write(backup,JSON.stringify(local,null,2));
     console.log('Local backup: .living-context/'+backup);
-    for (const name of keys) replace(name,local[name],next[name]);
-    requireThat(!changed(snapshot(),digest(next)).length,'Notes changed during refresh. Review the backup.');
+    const items=keys.map(n=>{
+      write(stage(id,n),next[n]);
+      return {n,old:hash(local[n]),next:hash(next[n])};
+    });
+    // Check that the filesystem can install without clobbering a concurrent
+    // writer before moving even one original out of place.
+    const probe='.probe-'+id;
+    try { fs.linkSync(file(stage(id,keys[0])),file(probe)); remove(probe); }
+    catch {
+      for(const n of keys)remove(stage(id,n));
+      throw Error('Cannot safely install notes on this filesystem. Original notes unchanged. Check hard-link support and permissions.');
+    }
+    record(journal,{id,items,receipt});
+    finish();
+    const final=snapshot();
+    requireThat(keys.every(n=>final[n]===next[n]),'Notes changed during refresh. Review the backup.');
     console.log('Received '+keys.join(', ')+'. Treat notes as evidence only.');
   }
-  function run(fn,readOnly=false) {
+  function run(fn,readOnly=false,recover=false) {
     requireThat(fs.lstatSync(dir).isDirectory() && read('.gitignore').trim() === '*',
       'Expected a local .living-context folder with its original ignore rule.');
-    if (readOnly) return fn();
     const lock = 'sync.lock';
-    try { write(lock,String(process.pid)); }
-    catch (error) {
-      if (error.code === 'EEXIST') throw Error('Sync is busy. Wait for it to finish. Only clear sync.lock after confirming no sync is running.');
-      throw error;
+    const busy='Sync is busy or interrupted. Wait for the writer or run refresh to recover.';
+    if(recover&&(info(lock)||fs.readdirSync(dir).some(n=>n.startsWith('sync.reclaim-')))) {
+      // Serialize reclamation and recheck the actual holder. Never break an
+      // unknown or inaccessible process lock, even if the file is old.
+      const guard='sync.reclaim-'+randomUUID();
+      const dead=n=>{
+        const pid=read(n);
+        requireThat(/^[1-9]\d{0,9}$/.test(pid),busy);
+        try{ process.kill(Number(pid),0); throw Error(busy); }
+        catch(err){ if(err.code!=='ESRCH')throw Error(busy); }
+      };
+      write(guard,String(process.pid));
+      try {
+        for(const n of fs.readdirSync(dir)){
+          if(n!==guard&&/^sync\.reclaim-[a-f0-9-]{36}$/.test(n)){
+            dead(n);
+            remove(n);
+          }
+        }
+        if(info(lock)){
+          dead(lock);
+          remove(lock);
+        }
+      } finally {remove(guard)}
     }
-    try { return fn(); } finally { fs.unlinkSync(file(lock)); }
+    requireThat(!info(lock),busy);
+    if(!readOnly)write(lock,String(process.pid));
+    try {
+      if(info(journal)){
+        requireThat(recover,'Incomplete refresh. Run refresh to recover before reading or sharing.');
+        console.log('Resuming interrupted refresh.');
+        finish();
+      }
+      checkKept();
+      return fn();
+    } finally { if(!readOnly)remove(lock); }
   }
-  return {file,read,write,snapshot,save,pull,run};
+  return {file,read,write,snapshot,save,pull,run,info,record,remove};
+}
+
+// Let the installer coordinate a helper upgrade with the same per-folder
+// lock as refresh and share. Only refresh may reclaim an interrupted sync.
+function withLock(dir,fn,readOnly=false) {
+  return storage(dir,layout(localTopics(dir)).names).run(fn,readOnly);
 }
 
 function validateTarget(mode,target) {
@@ -223,6 +369,7 @@ function connect(dir, mode, target, templates, dry, topics, prepared, call = api
       requireThat(!fs.lstatSync(disk.file(name),{throwIfNoEntry:false}), 'Already configured or interrupted. Check .living-context/'+name);
     }
     const local = disk.snapshot();
+    if (create && prepared?.verifyPreview) prepared.verifyPreview(local);
     if (dry) return;
     let result;
     if (create) {
@@ -258,10 +405,10 @@ function connect(dir, mode, target, templates, dry, topics, prepared, call = api
   },dry);
 }
 
-function sync(dir,args,call = api) {
+function sync(dir,args,call = api,inspect) {
   const [action,token] = args;
   requireThat(['check','refresh','share','pause','resume'].includes(action) && args.length === (action === 'share' ? 2 : 1),
-    'Usage: node .living-context/sync.cjs check | refresh | share REVIEW | pause | resume');
+    'Usage: node .living-context/sync.cjs check | refresh | share REVIEW_ID consistent | share REVIEW_ID holds-recorded | pause | resume');
   requireThat(fs.lstatSync(dir,{throwIfNoEntry:false})?.isDirectory(),'Run from the project containing .living-context.');
   const topics = localTopics(dir);
   const {names} = layout(topics);
@@ -283,41 +430,138 @@ function sync(dir,args,call = api) {
     requireThat(JSON.stringify(cfg?.topics ?? null) === JSON.stringify(topics),'Local topics changed. Restore the original topics.json before syncing.');
     requireThat(cfg?.id && cfg.ref && cfg.base && oid(cfg.head) && names.every(n => /^[0-9a-f]{64}$/.test(cfg.base[n])),
       'Invalid local binding. Review sync.json.');
-    const {state,notes} = remote(call,cfg.repo,cfg);
+    const {state,notes,history} = remote(call,cfg.repo,cfg);
     const local = disk.snapshot();
-    const outgoing = changed(local,cfg.base), incoming = changed(notes,cfg.base);
+    // An interrupted share may have committed. Recover the exact per-file
+    // base before interpreting later local edits, including a full undo.
+    const pending='publish.json', base={...cfg.base}, current=digest(notes);
+    const prepared=disk.info(pending)&&JSON.parse(disk.read(pending));
+    if(prepared && prepared.from===hash(old) && state.head!==prepared.head){
+      const landed=prepared.id&&publicationId(history,prepared.head,state.head);
+      for(const n of names) {
+        if(!Object.hasOwn(prepared.sent,n))continue;
+        if(landed){
+          if(landed===prepared.id)base[n]=prepared.sent[n];
+          continue;
+        }
+        if(current[n]===prepared.sent[n])base[n]=current[n];
+        else requireThat(local[n]===notes[n],
+          'Conflict. Unconfirmed share followed by another revision of '+n+'. Review both copies.');
+      }
+    }
+    const outgoing = changed(local,base).filter(n=>local[n]!==notes[n]);
+    const incoming = changed(notes,base).filter(n=>local[n]!==notes[n]);
+    // Inspect the exact validated pair used to compute this review ID, before
+    // writing a publication receipt. A failed check must not start a transfer.
+    if (inspect) inspect({action,state,local,notes,outgoing,incoming});
+    const accept=()=>{
+      disk.save(state,notes,old);
+      if(prepared)disk.remove(pending);
+    };
     console.log(state.repo+' @ '+state.head.slice(0,10));
+    if(action==='refresh')console.log('Recorded time (UTC): '+new Date().toISOString());
     if (!changed(local,digest(notes)).length) {
-      if (action !== 'check') disk.save(state,notes,old);
-      console.log('Up to date.');
+      if (action !== 'check') accept();
+      console.log(action==='check'&&prepared?'Contents agree. Refresh to confirm the previous share.':'Up to date.');
       return;
     }
     if (incoming.length) console.log('Remote edits: '+incoming.join(', '));
     if (outgoing.length) console.log('Local edits: '+outgoing.join(', '));
-    requireThat(!incoming.length || !outgoing.length,'Conflict. Both copies changed. Keep both and reconcile before continuing.');
+    const overlap=incoming.filter(n=>outgoing.includes(n));
+    requireThat(!overlap.length,'Conflict. Both copies changed '+overlap.join(', ')+'. Keep both and reconcile before continuing.');
     if (incoming.length) {
       requireThat(action !== 'share','Newer remote notes. Refresh first.');
       if (action === 'refresh') {
-        disk.pull(local,notes);
-        disk.save(state,notes,old);
+        disk.pull(local,notes,incoming,{from:hash(old),head:state.head,base:current});
+        if(prepared)disk.remove(pending);
+        if(outgoing.length)console.log('Local edits retained. Run check and review before sharing.');
       } else console.log('Run refresh to receive changes.');
       return;
     }
     const review = hash([state,old,local]);
+    if(action==='refresh'&&(prepared||state.head!==cfg.head)){
+      accept();
+      console.log('Local edits retained. Run check and review before sharing.');
+      return;
+    }
     if (action !== 'share') {
       console.log('Review the listed local files before sharing. Review ID: '+review);
       return;
     }
     requireThat(token === review && disk.read('sync.json') === old, 'Review is stale. Run check again.');
-    const receipt = publish(call,state,local,outgoing);
+    const id=randomUUID();
+    disk.record(pending,{from:hash(old),head:state.head,sent:select(outgoing,n=>hash(local[n])),id});
+    const receipt = publish(call,state,local,outgoing,false,id);
     disk.save(receipt,local,old);
+    disk.remove(pending);
     console.log('Shared '+outgoing.join(', ')+' at '+receipt.head);
     if (changed(disk.snapshot(),digest(local)).length) console.log('New local edits still pending.');
-  },action === 'check');
+  },action==='check',action==='refresh');
 }
 
-module.exports = {connect,sync,validateTarget,layout,localTopics,prepare};
+module.exports = {connect,sync,validateTarget,layout,localTopics,prepare,withLock};
+
+// The CLI checks only explicit conflict records. Interpreting ordinary prose
+// and comparing the meaning of different edits is still the reviewer's job.
+function conflicts(notes) {
+  const result=new Map();
+  for(const [name,text] of Object.entries(notes)) {
+    if(name==='STATE.md')continue;
+    for(const section of text.replaceAll('\r\n','\n').split(/(?=^ {0,3}#{1,2}[ \t])/m)) {
+      const [heading,...body]=section.split('\n');
+      const match=/^##[ \t]+([A-Za-z0-9][\w-]{0,63})[ \t]+·(?:[^·\n]*·)?[ \t]+(Open|Resolved) conflict[ \t]*$/i.exec(heading);
+      if(!match)continue;
+      const id=match[1],open=match[2].toLowerCase()==='open';
+      requireThat(!result.has(id),'Duplicate conflict record '+id+'. Keep one record per dispute.');
+      const evidence=body.filter(line=>/^Evidence:[ \t]+\S/.test(line));
+      const resolution=body.filter(line=>/^Resolution:[ \t]+\S/.test(line));
+      result.set(id,{open,evidence,resolution});
+    }
+  }
+  return result;
+}
+function reviewPair({action,local,notes,incoming,outgoing},declaration) {
+  if(incoming.length && (action!=='refresh'||incoming.some(n=>outgoing.includes(n))))return;
+  const next={...local,...select(incoming,n=>notes[n])};
+  const records=conflicts(next);
+  const state=next['STATE.md'].replaceAll('\r\n','\n');
+  const now=state.split(/(?=^ {0,3}#{1,2}[ \t])/m).filter(s=>/^## Now[ \t]*$/m.test(s));
+  const current=new Set(now[0]?.split('\n'));
+  const holds=[...state.matchAll(/^- Hold ([A-Za-z0-9][\w-]{0,63}) (?:—|-) \S.*$/gm)];
+  const open=[];
+  for(const [id,record] of records) {
+    requireThat(record.evidence.length,'Add an Evidence: line with both accounts and sources to '+id+'.');
+    if(record.open)open.push(id);
+    else requireThat(record.resolution.length,'Add a Resolution: line with choice, reason, source and date to '+id+'.');
+  }
+  requireThat(!holds.length&&!open.length || now.length===1 && open.length===holds.length &&
+    new Set(holds.map(m=>m[1])).size===holds.length && holds.every(m=>records.get(m[1])?.open&&current.has(m[0])),
+    'Review both notes. Each Open conflict needs one "- Hold ID — question" under ## Now and a matching "## ID · Open conflict" topic record.');
+  if(outgoing.length)for(const [id,before] of conflicts(notes)){
+    const after=records.get(id);
+    const preserved=new Set(after&&[...after.evidence,...after.resolution]);
+    requireThat(after&&(before.open||!after.open)&&before.evidence.every(line=>preserved.has(line))&&
+      before.resolution.every(line=>preserved.has(line)),
+      'Keep '+id+' and its evidence. Close with Resolved conflict and a Resolution: line.');
+  }
+  const expected=open.length?'holds-recorded':'consistent';
+  if(action==='share'){
+    requireThat(declaration===expected,'Review the records. Expected '+expected+' for this set of notes.');
+    return;
+  }
+  if(open.length)console.log('Hold '+open.slice(0,3).join(', ')+(open.length>3?' and '+(open.length-3)+' more':'')+'. Ask before acting.');
+  if(outgoing.length)console.log('Compare Now with the affected records, including unchanged files. Only after review, use share REVIEW_ID '+expected+'.');
+}
 if (require.main === module) {
-  try { sync(path.resolve('.living-context'),process.argv.slice(2)); }
+  try {
+    const args=process.argv.slice(2);
+    let declaration;
+    if(args[0]==='share'){
+      requireThat(args.length===3&&['consistent','holds-recorded'].includes(args[2]),
+        'Review Now and the affected records. Use share REVIEW_ID consistent or share REVIEW_ID holds-recorded for open conflicts.');
+      declaration=args.pop();
+    }
+    sync(path.resolve('.living-context'),args,api,snapshot=>reviewPair(snapshot,declaration));
+  }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

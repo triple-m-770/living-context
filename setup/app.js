@@ -100,11 +100,11 @@ function project(){
       }else if(!s.title.trim())throw Error('Give this project a name.');
       go(1);
     });
-  radios('kind',kind=>{s.kind=kind;s.folder=null;s.useFolder=false;});
+  radios('kind',kind=>{s.kind=kind;s.folder=null;s.useFolder=false;s.upgrade=false;});
   bind('title','title');bind('join','join');
   on('toggleFolder',()=>{s.useFolder=!s.useFolder;s.folder=null;render();});
-  on('pick',async()=>{const result=await api('pick');if(result.root){s.folder=result;render();}},'Choose a folder in the window on your desktop…');
-  on('select',async()=>{s.folder=await api('folder',{path:$('path').value.trim()});render();});
+  on('pick',async()=>{const result=await api('pick');if(result.root){s.folder=result;s.upgrade=false;render();}},'Choose a folder in the window on your desktop…');
+  on('select',async()=>{s.folder=await api('folder',{path:$('path').value.trim()});s.upgrade=false;render();});
 }
 function assistants(){
   const chooseTopics=s.kind!=='join' && !s.folder?.names;
@@ -137,6 +137,7 @@ function connection(){
 }
 function devices(){
   const mode=cloud(),sync=mode==='join'||mode==='create';
+  const canUpgrade=!sync&&['local','connected'].includes(s.folder?.kind);
   const chatOnly=!s.apps.some(a=>['codex','claude','gemini'].includes(a));
   page(title(mode==='existing'?'Your private connection':'Where will you use it?',mode==='existing'?'We’ll keep this connection and check it for you.':'Local notes work offline. Add a private copy if you want to switch devices.')+
     (mode==='existing'?box(esc(s.folder.repo)):mode==='join'?box('Joining '+esc(s.join)):
@@ -144,13 +145,16 @@ function devices(){
       choice('mode','create','Across devices','Use a new private GitHub repository just for your notes.',mode))+
     (chatOnly&&mode==='local'?box('Regular chats cannot see local files automatically. Choose “Across devices” to connect a supported chat app, or attach a copy manually.','tip'):'')+
     (sync?connection():'')+
+    (canUpgrade?'<label class="choice"><input id="upgrade" type="checkbox" '+(s.upgrade?'checked':'')+'><span><strong>Update Living Context in this folder</strong><small>Optional · Upgrade the original instructions and any installed sync helper. Keep your notes and unrelated instructions. Customized versions need manual review.</small></span></label>':'')+
     (mode==='create'&&s.gh?.name?field('Private copy name','repo',s.repo)+'<small>This is just an address. Keep the suggested name or choose an unused one with letters, numbers and hyphens.</small>':''),
     !sync||s.gh?.name?'Review setup →':null,async()=>{
       s.plan=await api('preview',{fresh:s.folder?null:s.title.trim(),mode,apps:s.apps,repo:mode==='join'?s.join:s.repo.trim(),
+        ...(canUpgrade&&s.upgrade?{upgrade:true}:{}),
         topics:s.folder?.names||mode==='join'||s.topics===null?null:s.topics.split(',').map(x=>x.trim())});
       go(3);
     },'Checking the folder and your choices…');
-  radios('mode',v=>{s.mode=v;});
+  radios('mode',v=>{s.mode=v;s.upgrade=false;});
+  if(canUpgrade)$('upgrade').onchange=e=>{s.upgrade=e.target.checked;};
   bind('repo','repo');
   on('checkGh',async()=>{s.gh=await api('github');render();},'Checking GitHub CLI and sign-in…');
   on('installGh',async()=>{s.gh=await api('install-gh');render();},'Installing GitHub CLI. Check your desktop for a permission request…');
@@ -174,7 +178,7 @@ function review(){
   const files=p.rules.map(x=>esc(x.change[0].toUpperCase()+x.change.slice(1)+' '+x.name)).join(' · ');
   page(title('Does this look right?','We’ll set up only the project and connections shown here.')+
     box('<strong>'+esc(projectName())+'</strong><small>'+esc(p.root)+'</small><h2>'+(join?'Receive these notes':create?'Share these notes':'Your notes')+'</h2><code>'+esc(p.names.join(' · '))+'</code>')+
-    '<h2>Project instructions</h2><p>'+(p.hasAgents?'Keep existing instructions in ':'Create ')+'AGENTS.md. '+files+'</p>'+
+    '<h2>Project instructions</h2><p>'+(p.upgrade?'Update only the original Living Context instructions in AGENTS.md'+(p.repo?' and the sync helper':'')+'. Your notes stay intact.':(p.hasAgents?'Keep existing instructions in ':'Create ')+'AGENTS.md.')+' '+files+'</p>'+
     (p.rules.some(r=>r.change!=='keep')?'<small>These files import AGENTS.md for your selected assistants. Existing text stays intact. Instruction files may be visible in your project’s version history.</small>':'')+
     (create?box('<strong>Create private copy · '+esc(p.repo)+'</strong><p>The full contents of these notes, their history within the files, and a short index will go to GitHub. Anyone you give access can read them. Keep private details and secrets out of the notes.</p>'+(p.existing?'<strong>Open and review your notes before sharing.</strong>':''),'tip'):
      join?box('Read from '+esc(p.repo)+'. We’ll stop if existing notes differ.'):box(p.repo?'Keep '+esc(p.repo):'Local only. No notes will be uploaded.','good'))+
@@ -185,7 +189,7 @@ function review(){
     },'Setting up your notes. Please keep this window open…');
 }
 
-const release='https://github.com/triple-m-770/living-context/releases/download/v1.4.0/Living-Context-Setup.zip';
+const release='https://github.com/triple-m-770/living-context/releases/download/v1.5.0/Living-Context-Setup.zip';
 const urls={claudeChat:'https://claude.ai/projects',chatgpt:'https://chatgpt.com/',geminiChat:'https://gemini.google.com/'};
 const help={
   chatgpt:'In ChatGPT, go to Settings → Plugins or Apps → GitHub. Select your private notes repository, then save the rule in your ChatGPT project instructions.',
@@ -220,6 +224,60 @@ function copy(id,target){
     catch{field.focus();field.select();$(id).textContent='Selected · copy now';}
   };
 }
+function personalPanel(){
+  const panel=$('personal');
+  if(!panel)return;
+  if(s.personalDone){
+    panel.innerHTML=box('<strong>✓ Ready for a fresh Codex chat</strong><p>Open another folder on this computer and ask “Where did we leave off with '+esc(s.personalDone.name)+'?” Check the answer against your summary.</p><small>To check your priorities, ask “What broader goals did I set for myself?” The lookup uses “me” for your goals.</small>','good');
+    return;
+  }
+  const plan=s.personalPlan;
+  const connected=plan?plan.connected:!!s.status.repo;
+  const access=connected?'The lookup reads the latest published Now section from your private GitHub copy. Unsent changes stay in the project.':'The lookup reads the current Now section on this computer, including local edits. Nothing syncs to another device.';
+  const form=s.personalForm??={name:projectName(),aliases:'',goals:''};
+  if(form.id===undefined){
+    const slug=form.name.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    form.id=(/^[a-z]/.test(slug)&&!/^(me|con|aux|prn|nul|com\d|lpt\d)$/.test(slug)?slug:'project-'+(slug||crypto.randomUUID().slice(0,8))).slice(0,48).replace(/-$/,'');
+  }
+  const fields=field('Project name','personalName',form.name)+
+    field('Other names or contacts · optional','personalAliases',form.aliases,'River, Alex')+
+    '<small>Use short names you’d ask about, separated by commas. Avoid sensitive details.</small>'+
+    field('Your priorities across projects · optional','personalGoals',form.goals,'For example, I prefer clear deadlines and small, reversible steps.')+
+    '<small>One line, up to 600 characters. These stay on this device. Leave blank to keep your current priorities.</small>'+
+    '<details><summary>Project ID <small id="idLabel">· '+esc(form.id)+'</small></summary>'+field('Unique short ID','personalId',form.id)+
+    '<small>Start with a lowercase letter. Use up to 48 lowercase letters, digits and hyphens. Reuse the same ID when updating this project.</small></details>'+
+    '<div class="actions">'+btn('personalPreview','Review access →')+'</div>';
+  const preview=plan?'<h3>Connect '+esc(plan.name)+'?</h3><small>Project ID · '+esc(form.id)+'</small>'+
+    (form.aliases?'<small>Also match '+esc(form.aliases)+'</small>':'')+
+    (form.goals?'<p>'+(plan.hasGoals?'Replace your existing priorities with':'Set your priorities to')+' “'+esc(form.goals)+'”</p>':'<p>Keep your current priorities.</p>')+
+    (plan.files.length?'<details><summary>Review '+plan.files.length+' file changes on this computer</summary><code class="paths">'+esc(plan.files.join('\n'))+'</code></details>':'<p>These settings are already in place.</p>')+
+    '<div class="actions">'+btn('personalApply','Enable in Codex','primary')+btn('personalEdit','Back to choices','link')+'</div>':'';
+  panel.innerHTML='<details class="personal" '+(plan||s.personalOpen?'open':'')+'><summary>Ask about this project from any folder <small>· Codex · Optional</small></summary>'+
+    '<p>Add a read-only lookup to your Codex settings on this computer. Every Codex chat using those settings can request this summary and your priorities. Your AI provider can see what a chat reads.</p>'+
+    box('<strong>'+(connected?'Published summary':'Local summary')+'</strong><small>'+access+' The lookup cannot read your journal or edit notes.</small>')+
+    (plan?preview:fields)+'</details>';
+  panel.querySelector('details').ontoggle=e=>{s.personalOpen=e.target.open;};
+  if(plan){
+    on('personalEdit',()=>{s.personalPlan=null;personalPanel();panel.scrollIntoView({block:'nearest'});});
+    on('personalApply',async()=>{
+      try{s.personalDone=await api('personal-apply',{ticket:plan.ticket});}
+      finally{s.personalPlan=null;personalPanel();panel.scrollIntoView({block:'nearest'});}
+    },'Connecting Codex on this computer…');
+    return;
+  }
+  $('personalGoals').maxLength=600;
+  $('personalId').maxLength=48;
+  $('personalId').oninput=e=>{form.id=e.target.value;$('idLabel').textContent='· '+form.id;};
+  $('personalName').oninput=e=>{form.name=e.target.value;};
+  $('personalAliases').oninput=e=>{form.aliases=e.target.value;};
+  $('personalGoals').oninput=e=>{form.goals=e.target.value;};
+  on('personalPreview',async()=>{
+    const aliases=form.aliases.split(',').map(a=>a.trim()).filter(Boolean);
+    s.personalPlan=await api('personal-preview',{id:form.id.trim(),name:form.name.trim(),aliases,goals:form.goals.trim()});
+    personalPanel();
+    panel.scrollIntoView({block:'start'});
+  },'Checking which settings would change…');
+}
 function dashboard(){
   const p=s.status,repo=p.repo?'https://github.com/'+p.repo:'';
   const handoff=repo?'Living Context · '+projectName()+'\n\nOn another computer, download '+release+
@@ -233,12 +291,14 @@ function dashboard(){
       '<div class="actions">'+btn('recheck','Check for updates')+(repo?link(repo,'Private notes'):'')+'</div>',repo&&!p.verified?'tip':'')+
     '<h2>Finish connecting your assistants</h2><small>Expand each app to test it. A file check cannot verify what a chat actually read or saved.</small>'+
     s.apps.map(a=>card(a,p)).join('')+
+    (p.kind==='paused'?'':'<div id="personal" aria-live="polite"></div>')+
     (repo?'<h2>Another computer or phone?</h2>'+box('<p>Send this guide to yourself through a private channel. It includes the project name and link, with no notes or passwords.</p><textarea readonly id="handoff" rows="4" aria-label="Device guide">'+esc(handoff)+'</textarea><div class="actions">'+btn('copyDevice','Copy device guide')+btn('saveGuide','Save guide')+'</div>'):
       '<p class="spacer">To add sync later, reopen setup and choose your existing project folder.</p>')+
     '<details><summary>How to check that updates travel</summary><p>Make a real decision in a file-editing assistant. Ask it to show the record ID and shared revision. Then ask a new chat on your second device what changed, without giving it the answer.</p><p>Compare the answer with the correct record. A read-only chat can answer questions but cannot run the local sharing helper.</p></details>'+
     '<small class="spacer">Reopen setup and choose this folder to check connections later. Closing this window leaves your notes in place.</small>',
     'Done',closeSetup);
   on('openFolder',()=>api('open'));
+  personalPanel();
   on('openNotes',()=>api('notes'));
   on('recheck',async()=>{s.status=await api('status');dashboard();},'Checking your project notes…');
   for(const app of s.apps)copy('copy-'+app,'rule-'+app);

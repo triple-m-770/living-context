@@ -4,6 +4,10 @@ LIVING CONTEXT
 2. Open Start Windows, Start Mac or Start Linux. In the source archive they live in setup.
 3. Follow the questions in your browser. You can keep everything local.
 4. For another computer or phone, choose Across devices and save the private guide.
+5. Optional for Codex users. After setup, expand Ask about this project from
+   any folder. Review which summary will be visible before connecting it.
+   Repeat on each computer. Existing projects can also choose Update Living
+   Context in this folder during setup.
 
 Only open a download you trust from github.com/triple-m-770/living-context.
 This is an unsigned open-source download. Keep your normal security settings.

@@ -1,11 +1,11 @@
 {
   "name": "living-context",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Give your AI project memory you can read, edit and take to your next chat.",
   "license": "MIT",
   "repository": "github:triple-m-770/living-context",
-  "bin": { "living-context": "install.cjs", "living-context-setup": "setup/server.cjs" },
-  "files": ["install.cjs", "sync.cjs", "chat-rule.txt", "assets/*.svg", "assets/setup.png", "setup/", "START HERE.txt"],
+  "bin": { "living-context": "install.cjs", "living-context-setup": "setup/server.cjs", "living-context-personal": "personal/setup.cjs", "living-context-journal": "personal/journal.cjs" },
+  "files": ["install.cjs", "sync.cjs", "chat-rule.txt", "assets/*.svg", "assets/setup.png", "setup/", "personal/*.cjs", "START HERE.txt"],
   "engines": { "node": ">=18" },
-  "scripts": { "test": "node --test test.cjs tests/sync.test.cjs tests/setup.test.cjs" }
+  "scripts": { "test": "node --test test.cjs tests/sync.test.cjs tests/setup.test.cjs tests/summary.test.cjs tests/personal.test.cjs tests/journal.test.cjs" }
 }

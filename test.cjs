@@ -35,6 +35,88 @@ test('upgrade requires an installation and skips current or custom instructions'
   assert.equal(fs.readFileSync(agents, 'utf8'), edited);
 });
 
+function fakeConnect(root, installer, ...args) {
+  const remote = path.join(root,'fixture.json');
+  fs.writeFileSync(remote,'{}');
+  const result = spawnSync(process.execPath, ['--require',path.join(__dirname,'tests/fake-gh.cjs'),
+    installer,...args,'--create-private','workshop'],{
+    cwd:root, encoding:'utf8', env:{...process.env,FAKE_REMOTE:remote}
+  });
+  assert.equal(result.status,0,result.stdout+result.stderr);
+}
+
+// When tags are available, exercise real migrations using hash-checked public releases.
+for (const [tag, installer, helper] of [
+  ['v1.2.0','908224be2c38a93ce54719eb95b7dad2e5406068d7da5408665e7e79340896c1',
+    'ac9adf33e2ce2f5ead853c3be081ae1709f219ffeb909ac3a713f2486596d004'],
+  ['v1.4.0','68ccd5c3ba062acc1a7c60f12a9c92e86f2c6e0aa6604415906e42129dbe642f',
+    'b86598660bc3a56a5eac15c244e35e5096138765d264e9a582804622bf0bd28b']
+]) {
+  test('upgrade original '+tag+' sync and rules in place without network', t => {
+    const { root, file, run } = project(t);
+    for (const [name, expected] of [['install.cjs',installer],['sync.cjs',helper]]) {
+      const old = spawnSync('git',['show',tag+':'+name],{cwd:__dirname});
+      if (old.status!==0) return t.skip('Release tag unavailable in this checkout');
+      assert.equal(require('node:crypto').createHash('sha256').update(old.stdout).digest('hex'),expected);
+      fs.writeFileSync(file(name),old.stdout);
+    }
+    const agents=file('AGENTS.md'), sync=file('.living-context/sync.cjs');
+    fs.writeFileSync(agents,'# Keep these rules\r\n');
+    fakeConnect(root,file('install.cjs'),...(tag==='v1.4.0'?['--topics','Bids,Drawings']:[]));
+    fs.appendFileSync(agents,'Keep these too.\r\n');
+    fs.appendFileSync(file('.living-context/STATE.md'),'An unsent local change.\n');
+    const snapshot=()=>Object.fromEntries(fs.readdirSync(file('.living-context')).map(n=>
+      [n,fs.readFileSync(file('.living-context/'+n))]));
+    const before=snapshot(), rules=fs.readFileSync(agents,'utf8');
+    const preview=run('--upgrade','--dry-run');
+    assert.equal(preview.status,0,preview.stderr);
+    assert.match(preview.stdout,/Upgrade the original sync/);
+    assert.deepEqual(snapshot(),before);
+    assert.equal(fs.readFileSync(agents,'utf8'),rules);
+    fs.appendFileSync(sync,'\n// user edit\n');
+    assert.equal(run('--upgrade').status,1);
+    assert.equal(fs.readFileSync(agents,'utf8'),rules);
+    assert.match(fs.readFileSync(sync,'utf8'),/user edit/);
+    fs.writeFileSync(sync,before['sync.cjs']);
+    fs.writeFileSync(agents,rules.replace('## Living Context','## Edited'));
+    assert.equal(run('--upgrade').status,1);
+    assert.deepEqual(snapshot(),before);
+    fs.writeFileSync(agents,rules);
+    const applied=run('--upgrade');
+    assert.equal(applied.status,0,applied.stderr);
+    const next=fs.readFileSync(agents,'utf8');
+    assert.match(next,/^# Keep these rules\r\n/);
+    assert.ok(next.endsWith('Keep these too.\r\n'));
+    assert.match(next,/share REVIEW_ID consistent/);
+    assert.match(next,/Open conflict/);
+    assert.match(next,/holds-recorded/);
+    const upgraded={...before,'sync.cjs':fs.readFileSync(path.join(__dirname,'sync.cjs'))};
+    assert.deepEqual(snapshot(),upgraded);
+    assert.equal(run('--upgrade').status,0);
+    assert.deepEqual(snapshot(),upgraded);
+  });
+}
+
+test('upgrading refuses paused, busy, incomplete and interrupted connections', t => {
+  const { root,file,run }=project(t);
+  fakeConnect(root,path.join(__dirname,'install.cjs'));
+  const agents=fs.readFileSync(file('AGENTS.md'));
+  const note=name=>file('.living-context/'+name);
+  const helper=fs.readFileSync(note('sync.cjs'));
+  for(const flag of ['sync.lock','publish.json','receive.json','sync.reclaim-demo']) {
+    fs.writeFileSync(note(flag),'pending');
+    assert.equal(run('--upgrade').status,1);
+    assert.equal(fs.readFileSync(note(flag),'utf8'),'pending');
+    fs.unlinkSync(note(flag));
+  }
+  fs.renameSync(note('sync.json'),note('sync.paused'));
+  assert.match(run('--upgrade').stderr,/paused/);
+  fs.renameSync(note('sync.paused'),note('missing.json'));
+  assert.match(run('--upgrade').stderr,/Incomplete/);
+  assert.deepEqual(fs.readFileSync(file('AGENTS.md')),agents);
+  assert.deepEqual(fs.readFileSync(note('sync.cjs')),helper);
+});
+
 for (const eol of ['\n', '\r\n']) {
   test('upgrade v1.0 preserves surrounding rules and notes, EOL length ' + eol.length, t => {
     const { file, run } = project(t);

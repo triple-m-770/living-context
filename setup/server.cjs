@@ -132,7 +132,7 @@ function writeImports(root,plan) {
 
 function fingerprint(root,details) {
   const h=createHash('sha256');
-  const files=['AGENTS.md','AGENTS.override.md','GEMINI.md','CLAUDE.md',...['.gitignore','topics.json','sync.json','sync.paused',
+  const files=['AGENTS.md','AGENTS.override.md','GEMINI.md','CLAUDE.md',...['.gitignore','topics.json','sync.json','sync.paused','sync.cjs',
     ...(details.names||[])].map(n=>path.join('.living-context',n))];
   for(const f of files) {
     const p=path.join(root,f);
@@ -163,14 +163,15 @@ function login() {
 }
 function session({home=os.homedir(),pick=choose,openFolder=open}={}) {
   let chosen=null, pending=null, current=null, auth=null, initialNotes=null;
+  let personal=null;
   function inspect(p) {
     const info=describe(projectRoot(p));
     chosen=info.root;
-    pending=current=null;
+    pending=current=personal=null;
     return info;
   }
   function preview(input) {
-    pending=null;
+    pending=personal=null;
     const folder=input.fresh;
     let root;
     if(folder) {
@@ -191,6 +192,11 @@ function session({home=os.homedir(),pick=choose,openFolder=open}={}) {
     const mode=info.repo?'existing':input.mode;
     need(['local','create','join'].includes(mode)||info.repo,'Choose how to store your notes.');
     const args=[];
+    const upgrade=input.upgrade===true;
+    if(upgrade){
+      need(['local','existing'].includes(mode) && ['local','connected'].includes(info.kind),'Choose an existing project and resume any paused sync before upgrading.');
+      args.push('--upgrade');
+    }
     let accountName,repo=info.repo,topics=info.kind==='empty'?input.topics:info.topics;
     if(mode==='create'||mode==='join'){
       accountName=account().name;
@@ -213,7 +219,7 @@ function session({home=os.homedir(),pick=choose,openFolder=open}={}) {
     if(topics && mode!=='join' && info.kind==='empty') args.push('--topics',topics.join(','));
     const plan=importPlan(root,apps);
     if(!folder)engine(root,['--dry-run',...args]);
-    const result={id:id(),root,mode,names,repo,topics,account:accountName,apps,
+    const result={id:id(),root,mode,names,repo,topics,account:accountName,apps,upgrade,
       rules:plan.map(({name,change})=>({name,change})),existing:!!info.names,hasAgents:!!exists(path.join(root,'AGENTS.md'))};
     pending={...result,folder,args,plan,signature:fingerprint(root,info)};
     return result;
@@ -275,6 +281,18 @@ function session({home=os.homedir(),pick=choose,openFolder=open}={}) {
       case 'preview':return preview(input);
       case 'apply':return apply(input);
       case 'status':return status();
+      case 'personal-preview': {
+        personal=null;
+        need(current && projectRoot(current)===current,'Open a project first.');
+        personal=require('../personal/setup.cjs').preview(home,current,input);
+        return personal.result;
+      }
+      case 'personal-apply': {
+        const p=personal;
+        personal=null;
+        need(current && p && p.result.ticket===input.ticket,'Review the personal connection again.');
+        return p.apply();
+      }
       case 'notes': {
         need(current && projectRoot(current)===current,'Choose a project first.');
         const dir=path.join(current,'.living-context');
